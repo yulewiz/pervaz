@@ -1,0 +1,22 @@
+target/
+program/
+__pycache__/
+*.pyc
+*.bin
+*.ftm
+*.app/
+*.icns
+*.log
+ayar.txt
+sabitler.txt
+kalan.txt
+duzenler.txt
+kota.txt
+zil.txt
+*.yeni
+*.lnk
+deneme/
+ornek/
+tanitim/
+yedek/
+Oku beni.md

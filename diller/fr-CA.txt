@@ -1,0 +1,9 @@
+# Pervaz: Français (Canada), fr-CA
+# Turkish = translation. Keep {0} and {1}; "|" separates plural forms (0 and 1 | 2 and more).
+
+Eşleşmiş cihaz yok = Aucun appareil jumelé
+Bilgisayarı ne yoruyor? = Qu’est-ce qui ralentit le PC?
+Bu düzen silinsin mi? = Supprimer la disposition?
+Şimdikiyle değişsin mi? = Remplacer par l’actuelle?
+Kaldığın yerden açayım mı? = Reprendre où vous en étiez?
+Pervaz kaldırılsın mı? = Désinstaller Pervaz?

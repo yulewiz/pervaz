@@ -1,0 +1,5 @@
+# Pervaz: English (United Kingdom), en-GB
+# Turkish = translation. Keep {0} and {1}; "|" separates plural forms (1 | everything else).
+
+Davranış = Behaviour
+Başlık temanın rengini alır, tuşlar kırmızı, sarı, yeşil olur = Title bar in theme colour, buttons in red, yellow and green

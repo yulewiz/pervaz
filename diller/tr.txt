@@ -1,0 +1,2 @@
+# Pervaz: Türkçe, tr
+# Metinlerin Türkçesi kodun içinde durur. The Turkish texts live in the code.

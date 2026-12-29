@@ -1,0 +1,272 @@
+# Settings: page name in the side list and page title. "Pencereler" means windows on the screen, not the operating system. "Çubukta" = things shown on the bar.
+Görünüm	Appearance	14	600	107
+Tema	Theme	14	600	107
+Manzara	Scenery	14	600	107
+Davranış	Behavior	14	600	107
+Maskot	Mascot	14	600	107
+Çubukta	On the bar	14	600	107
+Pencereler	Windows	14	600	107
+Dil	Language	14	600	107
+Sistem	System	14	600	107
+# Settings: slider name.
+Çubuk boyutu	Bar size	14	400	282
+Simge boyutu	Icon size	14	400	282
+Genişlik	Width	14	400	282
+Alttan uzaklık	Gap below	14	400	282
+Köşe yuvarlaklığı	Corner rounding	14	400	282
+# Settings: value next to a slider. For "Genişlik": bar is as wide as its content / as wide as the screen. For "Alttan uzaklık": 0 = bar touches the screen edge ("Yapışık").
+İçeriği kadar	Fits its content	14	600	130
+Ekran boyu	Full width	14	600	130
+Yapışık	Touching	14	600	130
+{0} piksel	{0} px	14	600	130
+# Settings: name left of three choices. "Kenarda bekleme": how long the pointer waits at the screen edge before the hidden bar comes up.
+Hareket	Motion	14	400	140
+Simge büyümesi	Icon zoom	14	400	140
+Kenarda bekleme	Edge delay	14	400	140
+# Settings: one of three choices, very narrow. "Kapalı" is Off (also state of Wi-Fi, Bluetooth). "Sakin/Canlı": calm/lively motion. "Oyuncu": playful mascot. "Hafif/Belirgin": subtle/strong zoom. "Kısa/Uzun": short/long delay.
+Kapalı	Off	13.5	600	80
+Sakin	Calm	13.5	600	80
+Canlı	Lively	13.5	600	80
+Hafif	Subtle	13.5	600	80
+Belirgin	Strong	13.5	600	80
+Kısa	Short	13.5	600	80
+Normal	Normal	13.5	600	80
+Uzun	Long	13.5	600	80
+Oyuncu	Playful	13.5	600	80
+# Settings: title above three cards. How the bar behaves while a window is maximised.
+Çubuğun duruşu	Bar position	14	400	412
+# Settings: caption under a card. Always full width / grows when needed / slides down out of the way.
+Hep boydan boya	Always full width	13.5	600	136
+Gerekince uzar	Grows when needed	13.5	600	136
+Aşağı iner	Slides away	13.5	600	136
+# Settings: name of a switch.
+Claude haber versin	Claude notifications	14	400	346
+Kenarda dolaşan ışık	Light along the edge	14	400	346
+Claude limiti	Claude limit	14	400	346
+Codex limiti	Codex limit	14	400	346
+Simge tepsisi	Tray icons	14	400	346
+Ses ve ağ	Sound and network	14	400	346
+Klavye dili	Keyboard language	14	400	346
+Tarih	Date	14	400	346
+Bildirim zili	Notification bell	14	400	346
+Masaüstü köşesi	Desktop corner	14	400	346
+Kaldığın yeri sor	Pick up where you left off	14	400	346
+Klasörleri Pervaz'a uydur	Match folder windows	14	400	346
+Alt+Tab'ı Pervaz göstersin	Pervaz shows Alt+Tab	14	400	346
+Bilgisayarla birlikte aç	Open at startup	14	400	346
+Windows çubuğunu gizle	Hide the Windows taskbar	14	400	346
+Bütün ekranlarda göster	Show on all displays	14	400	346
+Windows tuşu Pervaz'ın Başlat'ını açsın	Windows key opens Pervaz Start	14	400	346
+Windows'unki	Same as Windows	14	400	346
+# Settings: grey note under a switch.
+İşini bitirince ya da senden cevap beklerken	When it finishes or is waiting for your answer	12.5	400	346
+Aşağı inen çubuk açıkken arada bir geçer	Passes now and then while a sliding bar is out	12.5	400	346
+Arka planda duran uygulamalar okun içinde	Background apps live behind the arrow	12.5	400	346
+Kapalıyken saat tek başına durur	When off, the clock stands alone	12.5	400	346
+Kapalıyken zil saat menüsünde durur	When off, it moves into the clock panel	12.5	400	346
+Çubuğun en sağına tıklayınca pencereler iner	Click the far end of the bar to hide all windows	12.5	400	346
+Bilgisayar açılınca, son açık uygulamaları geri getireyim mi der	After a restart, offers to reopen your last apps	12.5	400	346
+Başlık temanın rengini alır, tuşlar kırmızı, sarı, yeşil olur	Title bar takes the theme color, buttons turn red, yellow, green	12.5	400	346
+Oyunda ve tam ekranda Windows'unki açılır	Games and full screen keep the Windows one	12.5	400	346
+Pervaz kapanınca kendiliğinden geri gelir	Comes back by itself when Pervaz closes	12.5	400	346
+Win+1…9 da çubuktaki uygulamaları sırasıyla açar	Win+1…9 opens the apps on the bar in order	12.5	400	346
+# Settings: reset row. Second one is a 12.5 pt note.
+Görünüm ve çubuktakiler	Appearance and bar items	14	400	250
+Başlat'a sabitlediklerin kalır	Your Start pins stay	12.5	400	346
+# Settings: reset button.
+İlk hâline döndür	Reset	13	600	130
+# Settings: name left of three pictures. The Start button symbol.
+Başlat işareti	Start symbol	14	400	178
+# Theme names, under a card. Kor = ember glow, Full gece = pure black, Son Sefer = last train of the night, Kıyı = seaside, Sis = mist. Poetic but short; "Beyaz" is white (Mac only).
+Kor	Ember	13.5	600	136
+Full gece	Pitch black	13.5	600	136
+Gece	Night	13.5	600	136
+Akşam	Dusk	13.5	600	136
+Orman	Forest	13.5	600	136
+Grafit	Graphite	13.5	600	136
+Sis	Mist	13.5	600	136
+Kıyı	Coast	13.5	600	136
+Sakura	Sakura	13.5	600	136
+Fırtına	Storm	13.5	600	136
+Son Sefer	Last Train	13.5	600	136
+Beyaz	White	13.5	600	136
+# Start menu: power buttons, all four side by side. Lock, sleep, restart, shut down. Use the exact Windows words. "Kapat" here is SHUT DOWN the computer.
+Kilitle	Lock	13	500	130
+Uyku	Sleep	13	500	130
+Yeniden başlat	Restart	13	500	130
+Kapat	Shut down	13	500	130
+# Start menu: search box.
+Uygulama ara	Search apps	15	400	520
+# Start menu: heading or top button. "Düzenler" = saved window layouts.
+Düzenler	Layouts	13	600	150
+Sabitlenenler	Pinned	13	600	150
+Son kullanılanlar	Recent	13	600	150
+Tüm uygulamalar	All apps	13	600	150
+Geri	Back	13	600	150
+# Start menu: centred line.
+Bu adla bir uygulama yok	No app with that name	13.5	500	300
+Windows aramasında bak	Search in Windows	13.5	500	300
+# Right-click menu item. Use the exact Windows words. "Görevi sonlandır" = End task.
+Aç	Open	13.5	400	230
+Yönetici olarak aç	Run as administrator	13.5	400	230
+Dosya konumunu aç	Open file location	13.5	400	230
+Başlat'tan kaldır	Unpin from Start	13.5	400	230
+Başlat'a sabitle	Pin to Start	13.5	400	230
+Çubuktan kaldır	Unpin from the bar	13.5	400	230
+Çubuğa sabitle	Pin to the bar	13.5	400	230
+Yeni pencere aç	New window	13.5	400	230
+Tümünü kapat	Close all	13.5	400	230
+Pencereyi kapat	Close window	13.5	400	230
+Görevi sonlandır	End task	13.5	400	230
+Görev Yöneticisi	Task Manager	13.5	400	230
+Pervaz ayarları	Pervaz settings	13.5	400	230
+Pervaz'ı kapat	Quit Pervaz	13.5	400	230
+# Right-click menu item, wider.
+İzin yok, Görev Yöneticisi'ni aç	No permission, open Task Manager	13.5	400	258
+Windows çubuğunu geri getir	Bring back the Windows taskbar	13.5	400	258
+# Label shown above an icon. "Başlat" = the Windows Start button. "Ses" = sound volume. {0} in "{0} ile aç" is an app name.
+Başlat	Start	13	500	300
+Ses	Volume	13	500	300
+Ses kapalı	Muted	13	500	300
+Bağlı	Connected	13	500	300
+Bağlı değil	Not connected	13	500	300
+İnternet yok	No internet	13	500	300
+Kablolu ağ	Ethernet	13	500	300
+Ağ	Network	13	500	300
+Masaüstünü göster	Show desktop	13	500	300
+{0} ile aç	Open with {0}	13	500	300
+Adsız sekme	Untitled tab	13	500	300
+Hepsi çubukta	All on the bar	13	500	300
+Arka planda çalışanlar	Running in the background	13	500	300
+Masaüstü Pencere Yöneticisi	Desktop Window Manager	13	500	300
+# Time, short (right edge of a notification). As short as the language allows: now, 5 min, 2 hr, 3 d.
+şimdi	now	12	400	50
+{0} dk	{0} min	12	400	50
+{0} sa	{0} hr	12	400	50
+{0} gün	{0} d	12	400	50
+# Time, relative.
+az önce	just now	12	400	140
+dün	yesterday	12	400	140
+{0} dk önce	{0} min ago	12	400	140
+{0} saat önce	{0} hr ago	12	400	140
+{0} gün önce	{0} day ago|{0} days ago	12	400	140
+# Notifications panel: title.
+Bildirimler	Notifications	15	600	190
+# Notifications panel: small button. Clear all.
+Temizle	Clear	13	400	64
+# Panel: line or row. "{0} bildirim daha": {0} more notifications (hidden ones).
+Yeni bildirim	New notification	13.5	400	274
+{0} bildirim daha	{0} more	13.5	400	274
+Bildirim erişimini aç	Allow notification access	13.5	400	274
+Bildirim ayarları	Notification settings	13.5	400	274
+Görev Yöneticisi'ni aç	Open Task Manager	13.5	400	274
+Ses ayarları	Sound settings	13.5	400	274
+Ağ ayarları	Network settings	13.5	400	274
+Bluetooth ayarları	Bluetooth settings	13.5	400	274
+# Panel: centred line.
+Bildirim yok	No notifications	13.5	400	312
+Windows bildirimleri okumaya izin vermiyor	Windows is not letting Pervaz read notifications	13.5	400	312
+Ses çıkışı bulunamadı	No sound output found	13.5	400	312
+Ağ listesi Windows'un konum iznini istiyor	Windows needs location access to list networks	13.5	400	312
+Ağlar aranıyor	Looking for networks	13.5	400	312
+Ağ bulunamadı	No networks found	13.5	400	312
+Fare ya da klavye de kesilir	Your mouse or keyboard will disconnect too	13.5	400	312
+Eşleşmiş cihaz yok	No paired devices	13.5	400	312
+# Panel: small button. "Yine de kapat": turn Bluetooth off anyway. "İzni aç": give the permission.
+Bağlan	Connect	13	500	130
+Bağlantıyı kes	Disconnect	13	500	130
+İzni aç	Allow	13	500	120
+Yine de kapat	Turn off anyway	13	500	160
+# Panel: state under a device name. Connecting / Could not connect.
+Bağlanıyor	Connecting	12	400	150
+Bağlanamadı	Could not connect	12	400	150
+# Panel: battery and devices. "Pil" = battery (max 90). "Dolu" = battery full.
+Pil	Battery	13	400	190
+Dolu	Full	13	400	190
+Şarj oluyor	Charging	13	400	190
+{0} sa {1} dk kaldı	{0} hr {1} min left	13	400	190
+{0} dk kaldı	{0} min left	13	400	190
+{0} cihaz bağlı	{0} device connected|{0} devices connected	13	400	190
+# Clock panel: what is slowing the computer down. Friendly question. {0} = "1.2 GB" of memory left.
+Bilgisayarı ne yoruyor?	What is slowing it down?	14	600	260
+Bellekte {0} boş yer kaldı	{0} of memory left	14	600	260
+# Clock panel: small heading. Memory / processor (CPU).
+Bellek	Memory	12	400	136
+İşlemci	Processor	12	400	136
+# Limit panel. Usage limits of AI services: Weekly limit, 5-hour limit, {0} % left. {0} is only the number: write the percent sign the way the language does.
+Haftalık	Weekly	13.5	600	150
+{0} günlük	{0} day|{0} days	13.5	600	150
+{0} saatlik	{0} hour|{0} hours	13.5	600	150
+%{0} kaldı	{0}% left	13.5	600	150
+# Limit panel: when the limit resets. {0} = date like "Wednesday, 29 December", {1} = time like "21:40".
+{0}, {1} yenilenir	Resets {0}, {1}	12	400	312
+# Saved layouts. Layout = positions of the open windows. "Şimdikini kaydet": save the current one.
+Şimdikini kaydet	Save current layout	13	500	178
+{0} pencere	{0} window|{0} windows	13	500	178
+Kaydedilecek pencere yok	No windows to save	13	500	178
+Kaydedilemedi	Could not save	13	500	178
+# Saved layouts: question. Delete this layout? / Replace it with the current one?
+Bu düzen silinsin mi?	Delete this layout?	13.5	600	178
+Şimdikiyle değişsin mi?	Replace with current?	13.5	600	178
+# Saved layouts: button.
+Sil	Delete	13	600	76
+Değiştir	Replace	13	600	76
+Vazgeç	Cancel	13	600	76
+# Saved layouts: message.
+Düzenler şu an okunamadı	Layouts could not be read right now	13.5	500	560
+# Question bubble after the computer starts. Reopen what was open last time?
+Kaldığın yerden açayım mı?	Pick up where you left off?	14	600	206
+# Question bubble: button.
+Geri aç	Reopen	13	600	94
+Hayır	No	13	600	94
+# Mascot speech bubble. Claude (an AI helper) is done / is waiting for an answer / for a permission / is calling you.
+Claude bitirdi	Claude is done	13	600	230
+Claude cevap bekliyor	Claude needs an answer	13	600	230
+Claude izin bekliyor	Claude needs permission	13	600	230
+Claude seni çağırıyor	Claude is calling you	13	600	230
+# Alt+Tab window switcher. {0} browser tabs; Display {0}.
+{0} sekme	{0} tab|{0} tabs	11	600	110
+{0}. ekran	Display {0}	11	600	76
+# Alt+Tab window switcher: nothing found.
+Eşleşen pencere yok	No matching windows	16	500	270
+# Installer: big title.
+Pervaz'a hoş geldin	Welcome to Pervaz	28	650	376
+Pervaz kuruluyor	Installing Pervaz	28	650	376
+Pervaz hazır	Pervaz is ready	28	650	376
+Pervaz kaldırılsın mı?	Uninstall Pervaz?	28	650	376
+Pervaz kaldırılıyor	Uninstalling Pervaz	28	650	376
+İşlem tamamlanamadı	Something went wrong	28	650	376
+# Installer: line under the title.
+Altı maskotla birlikte yaklaşık {0} MB	About {0} MB with all six mascots	15	400	380
+Dosyalar kopyalanıyor ve doğrulanıyor	Copying and checking files	15	400	380
+Son adımlar tamamlanıyor	Finishing up	15	400	380
+Windows çubuğunu ayarlardan gizleyebilirsin	You can hide the Windows taskbar in settings	15	400	380
+Windows çubuğu geri getiriliyor	Bringing back the Windows taskbar	15	400	380
+Paket bozuk, yeniden indir	The package is damaged, download it again	15	400	380
+Diğer kurulumun bitmesini bekle	Wait for the other installation to finish	15	400	380
+Diskte yer açıp tekrar dene	Free up some disk space and try again	15	400	380
+Pervaz'ı kapatıp tekrar dene	Close Pervaz and try again	15	400	380
+# Installer: button or tick box. Install / Open Pervaz / Uninstall / Delete my settings too.
+Kur	Install	17	650	230
+Pervaz'ı aç	Open Pervaz	17	650	230
+Kaldır	Uninstall	17	650	230
+Ayarlarımı da sil	Delete my settings too	17	650	340
+# Mac app: name of a row. "Boy" = size of the mascot, "Huy" = its mood (calm, playful), "Işık" = colour of its flame.
+Boy	Size	13	400	170
+Huy	Mood	13	400	170
+Işık	Light	13	400	170
+Ekranda görünsün	Show on screen	13	400	170
+Mac açılınca gelsin	Open at login	13	400	170
+Dock simgelerini tam bulsun	Find Dock icons exactly	13	400	170
+Yerini sıfırla	Reset position	13	400	170
+Çık	Quit	13	400	170
+İzin ver	Allow	13	400	170
+# Mac app: one of three choices. Small, medium, large.
+Küçük	Small	13	400	70
+Orta	Medium	13	400	70
+Büyük	Large	13	400	70
+# Mac app: line in the limit panel.
+Henüz okunmadı	Not read yet	12	400	250
+Claude Code bulunamadı	Claude Code not found	12	400	250
+Claude Code'da oturum açık değil	Not signed in to Claude Code	12	400	250
+Codex kaydı bulunamadı	No Codex record found	12	400	250

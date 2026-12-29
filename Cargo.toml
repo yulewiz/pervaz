@@ -1,0 +1,35 @@
+[package]
+name = "pervaz"
+version = "0.1.0"
+license = "MIT"
+edition = "2024"
+
+[dependencies]
+windows-core = "0.62.2"
+windows-numerics = "0.3.1"
+
+[dependencies.windows]
+version = "0.62.2"
+features = [
+  "Devices_Enumeration", "Devices_Radios", "Devices_Bluetooth",
+  "Win32_Devices_Bluetooth", "Win32_Devices_DeviceAndDriverInstallation", "Win32_Devices_Properties", "Win32_Devices_Display",
+  "Win32_NetworkManagement_WiFi", "Win32_NetworkManagement_Ndis", "Win32_Media_KernelStreaming",
+  "Win32_System_Wmi", "Win32_System_SystemServices",
+  "Win32_Media_MediaFoundation",
+  "Foundation", "Foundation_Collections", "Foundation_Numerics", "Media", "Media_Control", "UI_Notifications", "UI_Notifications_Management", "ApplicationModel", "Storage", "Storage_Streams", "Networking", "Networking_Connectivity",
+  "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_Devices_FunctionDiscovery", "Win32_System_ProcessStatus", "Win32_Graphics_Imaging", "System", "UI", "UI_Composition", "UI_Composition_Desktop",
+  "Graphics", "Graphics_DirectX",
+  "Win32_Foundation", "Win32_System_WinRT", "Win32_System_WinRT_Composition", "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage", "Win32_System_Variant", "Win32_System_Ole", "Win32_System_Threading", "Win32_System_Time",
+  "Win32_System_LibraryLoader", "Win32_System_DataExchange", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_System_Diagnostics_Debug", "Win32_System_Diagnostics_ToolHelp",
+  "Win32_Storage_FileSystem", "Win32_Storage_Compression", "Win32_Storage_Packaging_Appx", "Win32_Storage_EnhancedStorage", "Win32_Security", "Win32_Security_Authentication_Identity", "Win32_System_Power", "Win32_System_Shutdown",
+  "Win32_UI_WindowsAndMessaging", "Win32_UI_HiDpi", "Win32_UI_Shell", "Win32_UI_Shell_Common",
+  "Win32_UI_Shell_PropertiesSystem", "Win32_Globalization", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Controls", "Win32_UI_Accessibility",
+  "Win32_Graphics_Direct2D", "Win32_Graphics_Direct2D_Common", "Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D11",
+  "Win32_Graphics_DirectWrite", "Win32_Graphics_Dxgi", "Win32_Graphics_Dxgi_Common", "Win32_Graphics_Gdi", "Win32_Graphics_Dwm",
+]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true

@@ -1,0 +1,21 @@
+# Pervaz: Español (Latinoamérica), es-419
+# Turkish = translation. Keep {0} and {1}; "|" separates plural forms (1 | everything else).
+
+Simge boyutu = Tamaño de los íconos
+Simge büyümesi = Zoom de los íconos
+Simge tepsisi = Íconos del área de notificación
+Arka planda duran uygulamalar okun içinde = Haz clic en la flecha para ver aplicaciones en segundo plano
+Başlat'a sabitlediklerin kalır = Se conserva lo que anclaste a Inicio
+Ses çıkışı bulunamadı = No se encontró ninguna salida de audio
+Ağ bulunamadı = No se encontraron redes
+Fare ya da klavye de kesilir = También se desconectará el mouse o el teclado
+Bağlanamadı = No se pudo conectar
+Bilgisayarı ne yoruyor? = ¿Qué hace más lenta tu PC?
+Kaydedilemedi = No se pudo guardar
+Şimdikiyle değişsin mi? = ¿Reemplazar por la actual?
+Değiştir = Reemplazar
+Claude bitirdi = Claude terminó
+İşlem tamamlanamadı = Algo salió mal
+Dock simgelerini tam bulsun = Localizar íconos del Dock
+Claude Code bulunamadı = No se encontró Claude Code
+Codex kaydı bulunamadı = No se encontró ningún registro de Codex
