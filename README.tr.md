@@ -4,7 +4,7 @@
 
 Windows 11'in alt çubuğunun yerine geçen, Rust ile yazılmış koyu bir çubuk. Üstünde de kafası yanan küçük bir mum yaşıyor. Adı Fitil.
 
-![Fitil çubuğun üstünde, arkada gece treni](gorsel/kapak.webp)
+![Altı maskot çubuğun üstünde, arkada gece treni](gorsel/kapak.webp)
 
 ## Neler var
 

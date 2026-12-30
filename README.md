@@ -4,7 +4,7 @@
 
 A dark taskbar for Windows 11, written in Rust. A small candle with its head on fire lives on top of it. His name is Fitil.
 
-![Fitil on the bar, a night train behind him](gorsel/kapak.webp)
+![The six mascots on the bar, a night train behind them](gorsel/kapak.webp)
 
 ## What it does
 
