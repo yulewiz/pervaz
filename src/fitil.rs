@@ -315,6 +315,8 @@ pub enum Yer {
     /// saatin solu; son rakamının tepesi
     Saat, Rakam,
     Serbest(f32),
+    /// kapanan simgenin son durduğu nokta
+    Bos(f32),
 }
 #[derive(Clone, Debug)]
 enum Adim {
@@ -404,6 +406,8 @@ pub struct Fitil {
     cizilen: (String, usize),
     /// çizili resmin içinde ayağın bastığı nokta
     kose: (f32, f32),
+    /// adıyla anılan yerler ve son göründükleri nokta
+    bilinen: Vec<(Yer, f32)>,
     /// kareleri eksik kalan klip ne zamandır bekleniyor
     eksik: Option<Instant>,
     pub sahne: Sahne,
@@ -459,7 +463,7 @@ impl Fitil {
         let (asci, olculer) = Asci::yeni(h, m, MASKOTLAR[kim].0)?;
         let kutu = c.comp.CreateSpriteVisual().ok()?;
         let s = Instant::now();
-        Some(Self { kim, asci, olculer, klipler: HashMap::new(), istenen: vec![], kutu, u: 0.0, kod: "", yer: Yer::Yuva, adimlar: VecDeque::new(), yol: None, klip: "dur".into(), kare: 0.0, tekrar: 0, cizilen: (String::new(), 0), kose: (0.0, 0.0), eksik: None,
+        Some(Self { kim, asci, olculer, klipler: HashMap::new(), istenen: vec![], kutu, u: 0.0, kod: "", yer: Yer::Yuva, adimlar: VecDeque::new(), yol: None, klip: "dur".into(), kare: 0.0, tekrar: 0, cizilen: (String::new(), 0), kose: (0.0, 0.0), bilinen: vec![], eksik: None,
             sahne: Sahne::default(), son: s, hiz: 1.0, acele: false, caliyor: false, uyuyor: false, kirp: sonra(3.0), bakin: sonra(20.0), gosteri: sonra(75.0), kucuk: sonra(30.0), yanda: sonra(60.0), son_gosteriler: vec![], oynayan: None, vurdu: false, zar: Zar::default(), kay: 0.0, aralik: 1.0, yerinde: false })
     }
 
@@ -527,6 +531,29 @@ impl Fitil {
         self.kay = 0.0;
         self.son = Instant::now();
         self.yerinde = false;
+    }
+
+    /// Gittiği ya da üstünde oynadığı simge kapanırsa maskot yuvasına ışınlanmaz: simgenin son durduğu yere varır,
+    /// gösterinin kalanını bırakıp evine döner. `yer` artık olmayan yer için boş döner.
+    pub fn yerleri_tut(&mut self, yer: &dyn Fn(&Yer) -> Option<f32>) {
+        let adli = |y: &&Yer| matches!(y, Yer::Simge(_) | Yer::Once(_) | Yer::Ara(_));
+        let mut l: Vec<Yer> = vec![];
+        let yol = self.yol.iter().flat_map(|y| [&y.a, &y.b]);
+        let adim = self.adimlar.iter().filter_map(|a| if let Adim::Git(y) = a { Some(y) } else { None });
+        for y in std::iter::once(&self.yer).chain(yol).chain(adim).filter(adli) { if !l.contains(y) { l.push(y.clone()); } }
+        let eski = std::mem::take(&mut self.bilinen);
+        for y in l {
+            if let Some(x) = yer(&y) { self.bilinen.push((y, x)); continue; }
+            let yeni = eski.iter().find(|b| b.0 == y).map_or(Yer::Yuva, |b| Yer::Bos(b.1));
+            let ustte = self.yer == y && self.yol.is_none();
+            if self.yer == y { self.yer = yeni.clone(); }
+            if let Some(l) = &mut self.yol { for k in [&mut l.a, &mut l.b] { if *k == y { *k = yeni.clone(); } } }
+            if !ustte { self.adimlar.retain(|a| matches!(a, Adim::Git(Yer::Yuva))); continue; }
+            // üstündeyken kapandıysa acele eder: yeni çıktıysa hemen iner, başladıysa hareketini bitirip iner
+            (self.tekrar, self.acele) = (0, true);
+            for a in &mut self.adimlar { if let Adim::Oyna(_, n) = a { *n = 1; } }
+            if self.klip == "cik" && let Some(i) = self.adimlar.iter().position(|a| matches!(a, Adim::Oyna("in", _))) { self.adimlar.drain(..i); }
+        }
     }
 
     /// Gösterinin kareleri; hazır değilse arkada hazırlatır.
@@ -799,7 +826,7 @@ fn ilerle(c: &Cizer, f: &mut Fitil, n: usize, dakikaya: &mut f32) -> f32 {
     x
 }
 #[cfg(test)]
-fn deneme_yeri(y: &Yer) -> f32 { match y { Yer::Yuva => 60.0, Yer::Simge(k) => 150.0 + 40.0 * k.len() as f32, Yer::Once(k) => 110.0 + 40.0 * k.len() as f32, Yer::Ara(k) => 170.0 + 40.0 * k.len() as f32, Yer::Baslat => 100.0, Yer::Halka(i) => 700.0 + 60.0 * *i as f32, Yer::Halter => 730.0, Yer::Ses => 820.0, Yer::Saat => 860.0, Yer::Rakam => 900.0, Yer::Serbest(x) => *x } }
+fn deneme_yeri(y: &Yer) -> f32 { match y { Yer::Bos(x) => *x, Yer::Yuva => 60.0, Yer::Simge(k) => 150.0 + 40.0 * k.len() as f32, Yer::Once(k) => 110.0 + 40.0 * k.len() as f32, Yer::Ara(k) => 170.0 + 40.0 * k.len() as f32, Yer::Baslat => 100.0, Yer::Halka(i) => 700.0 + 60.0 * *i as f32, Yer::Halter => 730.0, Yer::Ses => 820.0, Yer::Saat => 860.0, Yer::Rakam => 900.0, Yer::Serbest(x) => *x } }
 /// Duruyor ve görünüyor: ayağı yere, gövdesi yuvasına oturmuş
 #[cfg(test)]
 fn yuvasinda(f: &Fitil, x: f32) -> bool {
@@ -868,6 +895,37 @@ fn zorla(kim: usize) {
         assert!(f.klipler.len() <= 6, "bellekte kalan: {:?}", f.klipler.keys().collect::<Vec<_>>());
     }
 }
+/// Simge, maskot yola çıkmadan, yoldayken, üstünde oynarken ve dönerken kapanır: hiçbirinde sıçramadan yuvasına döner.
+#[cfg(test)]
+fn kapanir(g: Gosteri, y: Yer) {
+    let (c, mut f) = sahnesiz(0);
+    let mut dk = 30.0;
+    for an in [0, 6, 14, 24, 32, 40, 70] {
+        bekle(&c, &mut f, &|_| true);
+        for _ in 0..15000 { f.geldi(&c).unwrap(); if f.basla(g, y.clone()) { break; } std::thread::sleep(std::time::Duration::from_millis(4)); }
+        assert_eq!(f.oynayan, Some(g));
+        let mut x = 60.0;
+        let boy = |f: &Fitil, k: &str, son: bool| f.klipler.get(k).map(|k| if son { k.sahne.last() } else { k.sahne.first() }.unwrap().y);
+        for n in 0..4000 {
+            let (once, bitis) = (f.klip.clone(), boy(&f, &f.klip, true));
+            f.yerleri_tut(&|k| (*k != y || n <= an).then(|| deneme_yeri(k)));
+            let yeni = ilerle(&c, &mut f, 1, &mut dk);
+            if f.eksik.is_some() { std::thread::sleep(std::time::Duration::from_millis(20)); }
+            // koşarken bile bir adımda bu kadar yol almaz
+            assert!((yeni - x).abs() < 75.0 * f.u, "{g:?} {an}. adimda kapandi, {n}. adimda sicradi: {x} {yeni} {}", f.klip);
+            x = yeni;
+            // havadan yere de atlamaz: biten hareket hangi yükseklikteyse sıradaki oradan başlar (klasörün içinde görünmez)
+            if once != f.klip && once != "klasor" && let (Some(a), Some(b)) = (bitis, boy(&f, &f.klip, false)) { assert!((a - b).abs() < 1.0, "{g:?} {an}: {once} {a} yukseklikte bitti, {} {b} yukseklikte basladi", f.klip); }
+            if n > an { assert!(f.yer != y && f.yol.as_ref().is_none_or(|l| l.a != y && l.b != y)); if f.bosta() && f.klip == "dur" { break; } }
+        }
+        assert!(yuvasinda(&f, x), "{g:?} {an}: {} {x}", f.klip);
+    }
+}
+#[test] fn kapanir_trambolin() { kapanir(Gosteri::Trambolin, Yer::Simge("simge".into())); }
+#[test] fn kapanir_klasor() { kapanir(Gosteri::Klasor, Yer::Simge("simge".into())); }
+#[test] fn kapanir_sandvic() { kapanir(Gosteri::Sandvic, Yer::Ara("simge".into())); }
+#[test] fn kapanir_otur() { kapanir(Gosteri::Otur, Yer::Simge("simge".into())); }
+#[test] fn kapanir_gecit() { kapanir(Gosteri::Gecit, Yer::Once("simge".into())); }
 #[test] fn zorla_fitil() { zorla(0); }
 #[test] fn zorla_pervane() { zorla(1); }
 #[test] fn zorla_tuplu() { zorla(2); }

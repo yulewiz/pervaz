@@ -257,8 +257,17 @@ impl Cubuk {
             Yer::Baslat => self.ogeler.first().map_or(self.yuva_x, |o| o.x + b / 2.0 + 0.34 * b + 14.0 * self.birim()),
             Yer::Saat => self.saat_x + self.saat_yeri.0 - 29.0 * self.birim(),
             Yer::Rakam => self.saat_x + self.rakam_sag - 0.28 * self.saat_yeri.3,
-            Yer::Serbest(x) => *x,
+            Yer::Serbest(x) | Yer::Bos(x) => *x,
         }
+    }
+    /// Adıyla anılan simge hâlâ çubuktaysa yeri
+    fn olan_yer(&self, y: &Yer) -> Option<f32> {
+        let var = match y {
+            Yer::Simge(k) | Yer::Once(k) => self.ogeler.iter().any(|o| o.kimlik == *k),
+            Yer::Ara(k) => self.ogeler.iter().position(|o| o.kimlik == *k).is_some_and(|i| i + 1 < self.ogeler.len()),
+            _ => true,
+        };
+        var.then(|| self.yerin(y))
     }
     /// Uzayan çubukta simgelerin iki yanında boş kalan yerler
     fn bosluklar(&self) -> Vec<(f32, f32)> {
@@ -520,6 +529,7 @@ impl Cubuk {
         // Windows'ta hareketler kapalıysa yuvasında kıpırdamadan durur
         if self.oyun.sade { f.eve(); }
         f.aralik = self.aralik();
+        f.yerleri_tut(&|y| self.olan_yer(y));
         let r = f.adim(&|y| self.yerin(y), dakikaya());
         let (sahne, oynayan, vurdu, uyuyor, akar) = (f.sahne, f.oynayan, f.vurdu, f.uyuyor, f.canli());
         let (yer, klip) = (f.nerede().clone(), if oynayan.is_some() { f.klip().to_string() } else { String::new() });
@@ -529,7 +539,7 @@ impl Cubuk {
         self.oyun.x = x;
         // küçük simgenin tepesi alçaktadır, rakamın tepesi de öyle
         let tepe = match &yer {
-            Some(Yer::Simge(_) | Yer::Ara(_)) => TEPE - self.simge_pay() / u,
+            Some(Yer::Simge(_) | Yer::Ara(_) | Yer::Bos(_)) => TEPE - self.simge_pay() / u,
             Some(Yer::Rakam) => (self.px(50.0) - (self.saat_yeri.1 + self.saat_yeri.2) / 2.0 + 0.36 * self.saat_yeri.3) / u + 1.0,
             _ => TEPE,
         };

@@ -48,7 +48,7 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     /// pencerenin eni, boyu ve evin solunda kalan yer, birim: en geniş hareket sola 97, sağa 102, yukarı 111 birim gider
     static let EN: CGFloat = 232, BOY: CGFloat = 122, SOL: CGFloat = 118
 
-    init?(_ d: Dosya, _ b: Boyaci) { (dosya, boyaci, motor) = (d, b, Motor(d)); super.init() }
+    init?(_ d: Dosya, _ b: Boyaci) { d.uyandir(Ayar.bir.gorunur); (dosya, boyaci, motor) = (d, b, Motor(d)); super.init() }
 
     func applicationDidFinishLaunching(_ n: Notification) {
         sahne = Sahnesi(boyaci.g)
@@ -213,7 +213,7 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         if ayar.gorunur, dosya.kod != ayar.maskot {
             guard let d = Dosya(ayar.maskot) else { ayar.maskot = dosya.kod; return }
             // yenisi yerden fırlayıp gelir, eskisinin kareleri bellekten gider
-            dosya.topla(-1); dosya = d; motor = Motor(d); motor.oyuncu = ayar.oyuncu; sahnedeki = nil; simgeAnahtari = ""; oynanan = [:]; (ondeBas, gosteri, kucuk) = (0, 60, 25)
+            dosya.uyandir(false); dosya = d; motor = Motor(d); motor.oyuncu = ayar.oyuncu; sahnedeki = nil; simgeAnahtari = ""; oynanan = [:]; (ondeBas, gosteri, kucuk) = (0, 60, 25)
             pencere.setAccessibilityLabel(MASKOTLAR.first { $0.kod == d.kod }?.ad); sadelik(); if !motor.sade { motor.gel() }
         }
         if portreRenk != ayar.renk {
@@ -230,7 +230,7 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         yerlestir()
         if menuLimit != (ayar.claude, ayar.codex, ayar.claudeAcik, ayar.codexAcik) { menuLimit = (ayar.claude, ayar.codex, ayar.claudeAcik, ayar.codexAcik); menuCiz() }
         if ayar.gorunur, bag == nil {
-            pencere.orderFrontRegardless(); son = 0
+            dosya.uyandir(true); pencere.orderFrontRegardless(); son = 0
             if #available(macOS 14, *) {
                 let b = sahne.displayLink(target: self, selector: #selector(kare(_:)))
                 b.add(to: .main, forMode: .common); bag = b
@@ -239,7 +239,7 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         } else if !ayar.gorunur, let b = bag {
             if #available(macOS 14, *), let link = b as? CADisplayLink { link.invalidate() }
             (b as? Timer)?.invalidate()
-            bag = nil; fareIzle(false); pencere.orderOut(nil); motor.eve(); dosya.topla(0)
+            bag = nil; fareIzle(false); pencere.orderOut(nil); motor.eve(); dosya.uyandir(false)
         }
     }
 

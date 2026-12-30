@@ -89,6 +89,11 @@ func sina(_ a: [String], _ d: Dosya, _ b: Boyaci) {
         // eksik, yarım ya da başka işe ait dosya maskot sayılmaz
         e("dosya yok", Dosya("yok") == nil); e("baska dosya", Dosya("kartlar") == nil && Dosya("kartlar", sart: []) != nil)
         let yarim = NSTemporaryDirectory() + "yarim-" + UUID().uuidString; try? Data(contentsOf: kareYolu("fitil"), options: .alwaysMapped).prefix(200_000).write(to: URL(fileURLWithPath: yarim + ".bin")); e("yarim dosya", Dosya(yarim) == nil); try? FileManager.default.removeItem(atPath: yarim + ".bin")
+        // maskot kapalıyken bellekte kare durmaz, yoldaki de girmez; açılınca geri gelir
+        if let g = Dosya("fitil"), let k = g.klipler["dur"] {
+            g.iste(k, 0); g.uyandir(false); _ = Motor(g); Thread.sleep(forTimeInterval: 0.5)
+            e("kapaliyken bos", g.boyut == 0); g.uyandir(true); g.iste(k, 0); bekle(g, k, 0); e("acilinca dolar", g.boyut > 0)
+        }
         for m in MASKOTLAR { e("\(m.kod) kareleri", Dosya(m.kod)?.saglam == true) }
         e("claude bos", cozClaude("Not logged in", s).isEmpty)
         let c = "{\"rate_limits\":{\"limit_id\":\"codex\",\"primary\":{\"used_percent\":56.0,\"window_minutes\":10080,\"resets_at\":200},\"secondary\":null}}\n{\"rate_limits\":{\"limit_id\":\"baska\"}}"

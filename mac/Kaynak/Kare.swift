@@ -30,7 +30,7 @@ final class Dosya: @unchecked Sendable {
     let kod: String, pk: Float, parca: Int, klipler: [String: Klip]
     private let veri: Data, video: Bool
     private var bellek: [String: (v: [UInt8], son: Double)] = [:]
-    private var yolda: Set<String> = []
+    private var yolda: Set<String> = [], uyanik = true
     private let kilit = NSLock()
     private let sira = DispatchQueue(label: "fitil.kare", qos: .userInitiated)
 
@@ -133,11 +133,13 @@ final class Dosya: @unchecked Sendable {
         let a = ad(k, i)
         kilit.lock(); defer { kilit.unlock() }
         if bellek[a] != nil { bellek[a]!.son = simdi(); return }
-        guard yolda.insert(a).inserted else { return }
+        guard uyanik, yolda.insert(a).inserted else { return }
         sira.async { [self] in
+            kilit.lock(); let gerek = uyanik; if !gerek { yolda.remove(a) }; kilit.unlock()
+            guard gerek else { return }
             // açılamayan parça boş geçilir, hareket orada takılıp kalmaz
             let v = ac(k, i) ?? [UInt8](repeating: 0, count: k.en * k.boy * 3 * min(parca, k.n - i * parca))
-            kilit.lock(); yolda.remove(a); bellek[a] = (v, simdi()); kilit.unlock()
+            kilit.lock(); yolda.remove(a); if uyanik { bellek[a] = (v, simdi()) }; kilit.unlock()
         }
     }
     func var_mi(_ k: Klip, _ i: Int) -> Bool { kilit.lock(); defer { kilit.unlock() }; return bellek[ad(k, i)] != nil }
@@ -151,6 +153,8 @@ final class Dosya: @unchecked Sendable {
         let n = min(parca, k.n - i * parca), kare = k.en * k.boy
         return b.v.withUnsafeBufferPointer { is_($0.baseAddress! + (f % parca) * kare, n * kare) }
     }
+    /// Maskot kapalıyken bellekte tek kare durmaz: hazırdakiler bırakılır, yoldakiler atılır, yenisi istenmez.
+    func uyandir(_ e: Bool) { kilit.lock(); uyanik = e; if !e { bellek = [:] }; kilit.unlock() }
     /// Çoktandır bakılmayan parçalar bellekten düşer
     func topla(_ sn: Double) { kilit.lock(); let s = simdi(); bellek = bellek.filter { s - $0.value.son < sn }; kilit.unlock() }
     var boyut: Int { kilit.lock(); defer { kilit.unlock() }; return bellek.values.reduce(0) { $0 + $1.v.count } }
