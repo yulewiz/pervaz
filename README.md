@@ -111,7 +111,7 @@ $env:PERVAZ_KARELER = (Resolve-Path target/surum/veri).Path
 cargo test --release -- --test-threads=1
 ```
 
-Written together with Claude and GPT. App names and icons in the pictures belong to their owners.
+Written together with [Claude](https://github.com/claude) and [Codex](https://github.com/codex). App names and icons in the pictures belong to their owners.
 
 ## License
 

@@ -111,7 +111,7 @@ $env:PERVAZ_KARELER = (Resolve-Path target/surum/veri).Path
 cargo test --release -- --test-threads=1
 ```
 
-Claude ve GPT ile birlikte yazıldı. Görüntülerde geçen uygulama adları ve simgeleri kendi sahiplerinindir.
+[Claude](https://github.com/claude) ve [Codex](https://github.com/codex) ile birlikte yazıldı. Görüntülerde geçen uygulama adları ve simgeleri kendi sahiplerinindir.
 
 ## Lisans
 
