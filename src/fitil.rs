@@ -45,7 +45,7 @@ impl Sahne {
 
 /// Maskotlar: dosyasının adı, adı, çubukta kapladığı en
 /// son sayı yuvada ne kadar yana durduğu: Pati'nin kuyruğu sağda yer tutar
-pub const MASKOTLAR: [(&str, &str, f32, f32); 6] = [("fitil", "Fitil", 48.0, 0.0), ("pervane", "Pervane", 58.0, 0.0), ("tuplu", "Tüplü", 54.0, 0.0), ("pati", "Pati", 54.0, -5.0), ("filiz", "Filiz", 52.0, 0.0), ("pof", "Pof", 54.0, 0.0)];
+pub const MASKOTLAR: [(&str, &str, f32, f32); 7] = [("fitil", "Fitil", 48.0, 0.0), ("pervane", "Pervane", 58.0, 0.0), ("tuplu", "Tüplü", 54.0, 0.0), ("pati", "Pati", 54.0, -5.0), ("filiz", "Filiz", 52.0, 0.0), ("pof", "Pof", 54.0, 0.0), ("manta", "Manta", 60.0, 0.0)];
 fn yolu(kim: &str) -> Option<std::path::PathBuf> { if cfg!(test) { return Some(std::path::Path::new(&std::env::var("PERVAZ_KARELER").unwrap_or(concat!(env!("CARGO_MANIFEST_DIR"), "/program").into())).join(format!("{kim}.bin"))); } Some(std::env::current_exe().ok()?.with_file_name(format!("{kim}.bin"))) }
 /// Kareleri tamam olan maskotlar. Dosyası olmayan ayarlarda da görünmez.
 pub fn olanlar() -> &'static [usize] {
@@ -414,6 +414,9 @@ pub struct Fitil {
     son: Instant,
     hiz: f32,
     pub acele: bool,
+    /// bir sonraki ve şimdiki gösterinin yolu dalışla mı
+    dalacak: bool,
+    dalsin: bool,
     /// müzik çalıyor mu
     pub caliyor: bool,
     pub uyuyor: bool,
@@ -438,6 +441,8 @@ pub struct Fitil {
 }
 
 const SAKIN: [&str; 3] = ["dur", "kirp", "etraf"];
+/// Yalnız Manta'da olan yol klipleri: sağa ve sola
+const DALIS: [&str; 2] = ["dalisR", "dalisL"];
 const UYKU: [&str; 3] = ["uyuBas", "uyur", "uyan"];
 fn sonra(sn: f32) -> Instant { Instant::now() + std::time::Duration::from_millis((sn * 1000.0) as u64) }
 fn klipleri(g: Gosteri) -> &'static [&'static str] {
@@ -464,7 +469,7 @@ impl Fitil {
         let kutu = c.comp.CreateSpriteVisual().ok()?;
         let s = Instant::now();
         Some(Self { kim, asci, olculer, klipler: HashMap::new(), istenen: vec![], kutu, u: 0.0, kod: "", yer: Yer::Yuva, adimlar: VecDeque::new(), yol: None, klip: "dur".into(), kare: 0.0, tekrar: 0, cizilen: (String::new(), 0), kose: (0.0, 0.0), bilinen: vec![], eksik: None,
-            sahne: Sahne::default(), son: s, hiz: 1.0, acele: false, caliyor: false, uyuyor: false, kirp: sonra(3.0), bakin: sonra(20.0), gosteri: sonra(75.0), kucuk: sonra(30.0), yanda: sonra(60.0), son_gosteriler: vec![], oynayan: None, vurdu: false, zar: Zar::default(), kay: 0.0, aralik: 1.0, yerinde: false })
+            sahne: Sahne::default(), son: s, hiz: 1.0, acele: false, dalacak: false, dalsin: false, caliyor: false, uyuyor: false, kirp: sonra(3.0), bakin: sonra(20.0), gosteri: sonra(75.0), kucuk: sonra(30.0), yanda: sonra(60.0), son_gosteriler: vec![], oynayan: None, vurdu: false, zar: Zar::default(), kay: 0.0, aralik: 1.0, yerinde: false })
     }
 
     /// Çubuğun boyu ya da teması değişti: kareler yeniden hazırlanır.
@@ -559,7 +564,7 @@ impl Fitil {
     /// Gösterinin kareleri; hazır değilse arkada hazırlatır.
     pub fn hazirla(&mut self, g: Gosteri, hedef: &Yer) -> bool {
         let mut l: Vec<&str> = klipleri(g).to_vec();
-        if *hedef != self.yer { l.extend(["kosBasR", "kosR", "kosDurR", "kosBasL", "kosL", "kosDurL", "yurBasR", "yurR", "yurDurR", "yurBasL", "yurL", "yurDurL"]); }
+        if *hedef != self.yer { l.extend(["kosBasR", "kosR", "kosDurR", "kosBasL", "kosL", "kosDurL", "yurBasR", "yurR", "yurDurR", "yurBasL", "yurL", "yurDurL"]); if self.dalacak { l.extend(DALIS.iter().filter(|k| self.olculer.contains_key(**k))); } }
         l.push("dur");
         self.iste(&l);
         for k in &l { if let Some(k) = self.klipler.get_mut(*k) { k.son = Instant::now(); } }
@@ -588,6 +593,9 @@ impl Fitil {
         });
         self.adimlar.push_back(Adim::Git(Yer::Yuva));
         self.oynayan = Some(g);
+        // bir sonraki yolunu dalarak mı gidecek? Kareleri önceden istensin diye şimdiden belli olur.
+        self.dalsin = self.dalacak;
+        self.dalacak = self.zar.at() < 0.2;
         self.son_gosteriler.retain(|x| x.0 != g);
         self.son_gosteriler.push((g, Instant::now()));
         // bekleyen duruş yarıda kesilir, ilk karesi zaten aynıdır
@@ -641,6 +649,13 @@ impl Fitil {
         let fark = (yer(&b) - yer(&self.yer)) / self.u - self.kay;
         if fark.abs() < 1.5 { (self.yer, self.kay) = (b, 0.0); return self.siradaki_klip(); }
         let sag = fark > 0.0;
+        // Manta uzaktaki simgeye kimi zaman dalarak gider: çubuğun üstünden suya girer, varacağı yerde çıkar. Eve hep yüzerek döner.
+        let dal = DALIS[usize::from(!sag)];
+        if std::mem::take(&mut self.dalsin) && (100.0..900.0).contains(&fark.abs()) && !self.adimlar.is_empty() && self.klipler.contains_key(dal) {
+            self.oynat(dal, 1);
+            self.yol = Some(Yol { a: self.yer.clone(), b, klipler: vec![(dal, 0.0, 1.0)], i: 0 });
+            return;
+        }
         let kos = fark.abs() > 82.0;
         let [ba, d, du]: [&'static str; 3] = match (kos, sag) { (true, true) => ["kosBasR", "kosR", "kosDurR"], (true, false) => ["kosBasL", "kosL", "kosDurL"], (false, true) => ["yurBasR", "yurR", "yurDurR"], (false, false) => ["yurBasL", "yurL", "yurDurL"] };
         let x = |k: &str| self.olculer.get(k).map_or(1.0, |o| o.x.abs());
@@ -932,6 +947,7 @@ fn kapanir(g: Gosteri, y: Yer) {
 #[test] fn zorla_pati() { zorla(3); }
 #[test] fn zorla_filiz() { zorla(4); }
 #[test] fn zorla_pof() { zorla(5); }
+#[test] fn zorla_manta() { zorla(6); }
 
 #[cfg(test)]
 mod kiyas;

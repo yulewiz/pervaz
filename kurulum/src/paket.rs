@@ -17,7 +17,7 @@ use windows::{
 };
 
 const IM: &[u8; 8] = b"PERVAZ01";
-const SINIR: u64 = 360_000_000;
+const SINIR: u64 = 400_000_000;
 fn denetle(ok: bool) -> io::Result<()> {
     if !ok {
         return Err(io::Error::new(

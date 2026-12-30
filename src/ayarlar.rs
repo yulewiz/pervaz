@@ -151,7 +151,7 @@ fn metin(k: K, v: i32) -> String {
         (_, v) => dil::yuzde(v),
     }
 }
-fn boyu(s: &Satir) -> f32 { match s { Satir::Kay(..) => 66.0, Satir::Sec(..) => 60.0, Satir::Kartlar(_) => 2.0 * KART_Y, Satir::Manzaralar(_) => 2.0 * 142.0 + 14.0, Satir::Haller(..) => 184.0, Satir::Diller(_) => 58.0 * (DILLER.len() + 1).div_ceil(3) as f32, Satir::Maskotlar(_) => 6.0 + 122.0 * olanlar().len().div_ceil(3).max(1) as f32, Satir::Isaretler(..) => 72.0, Satir::Anahtar(..) => 58.0, Satir::Dugme(..) => 62.0 } }
+fn boyu(s: &Satir) -> f32 { match s { Satir::Kay(..) => 66.0, Satir::Sec(..) => 60.0, Satir::Kartlar(_) => 2.0 * KART_Y, Satir::Manzaralar(_) => 2.0 * 142.0 + 14.0, Satir::Haller(..) => 184.0, Satir::Diller(_) => 58.0 * (DILLER.len() + 1).div_ceil(3) as f32, Satir::Maskotlar(_) => 6.0 + 122.0 * olanlar().len().div_ceil(4).max(1) as f32, Satir::Isaretler(..) => 72.0, Satir::Anahtar(..) => 58.0, Satir::Dugme(..) => 62.0 } }
 /// Bu bilgisayarda karşılığı olmayan ayar hiç görünmez
 fn var(k: K) -> bool { match k { K::Pil => crate::pil::oku().is_some(), K::Klavye => crate::klavye::sayi() > 1, _ => true } }
 fn kim(s: &Satir) -> K { match s { Satir::Kay(k, ..) | Satir::Sec(k, ..) | Satir::Anahtar(k, ..) | Satir::Dugme(k, ..) | Satir::Kartlar(k) | Satir::Manzaralar(k) | Satir::Haller(k, ..) | Satir::Maskotlar(k) | Satir::Diller(k) | Satir::Isaretler(k, _) => *k } }
@@ -160,8 +160,8 @@ const KART_Y: f32 = 144.0;
 fn kart(i: usize, y: f32) -> D2D_RECT_F { let (x, y) = (SOL + (i % 4) as f32 * 106.0, y + 6.0 + (i / 4) as f32 * KART_Y); dik(x, y, x + 94.0, y + 98.0) }
 /// İki sütunlu davranış kartı: 199x102
 fn hal_karti(i: usize, y: f32) -> D2D_RECT_F { let x = SOL + 213.0 * i as f32; dik(x, y, x + 199.0, y + 102.0) }
-/// Üç sütunlu maskot kartı: 128x88
-fn maskot_karti(i: usize, y: f32) -> D2D_RECT_F { let (x, y) = (SOL + 142.0 * (i % 3) as f32, y + 6.0 + 122.0 * (i / 3) as f32); dik(x, y, x + 128.0, y + 88.0) }
+/// Dört sütunlu maskot kartı, tema kartlarıyla aynı hizada: 94x88
+fn maskot_karti(i: usize, y: f32) -> D2D_RECT_F { let (x, y) = (SOL + 106.0 * (i % 4) as f32, y + 6.0 + 122.0 * (i / 4) as f32); dik(x, y, x + 94.0, y + 88.0) }
 /// Üç sütunlu dil düğmesi: 128x46
 fn dil_karti(i: usize, y: f32) -> D2D_RECT_F { let (x, y) = (SOL + 140.0 * (i % 3) as f32, y + 2.0 + 58.0 * (i / 3) as f32); dik(x, y, x + 132.0, y + 50.0) }
 /// Listede sıranın ayardaki değeri: ilk sıra Windows'un dili

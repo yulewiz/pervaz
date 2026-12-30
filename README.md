@@ -4,7 +4,7 @@
 
 A dark taskbar for Windows 11, written in Rust. A small candle with its head on fire lives on top of it. His name is Fitil.
 
-![The six mascots on the bar, a night train behind them](gorsel/kapak.webp)
+![The mascots on the bar, a night train behind them](gorsel/kapak.webp)
 
 ## What it does
 
@@ -16,7 +16,7 @@ A dark taskbar for Windows 11, written in Rust. A small candle with its head on 
 - **Messenger:** when the Claude desktop app finishes a job or needs an answer, the mascot runs to its icon and tells you.
 - **Themes:** seven plain colors and four moving sceneries (Coast, Sakura, Storm, Last Train).
 - **Folder windows:** the title bar takes the theme color, with round yellow, green and red buttons.
-- **Mascots:** Fitil, Pervane, Tüplü, Pati, Filiz and Pof. They know which app they are standing on and act accordingly. Turn them off and their motion is never loaded into memory.
+- **Mascots:** Fitil, Pervane, Tüplü, Pati, Filiz, Pof and Manta. They know which app they are standing on and act accordingly. Turn them off and their motion is never loaded into memory.
 
 It speaks 58 languages and picks the one Windows uses. Regional differences in Spanish, Portuguese, French, English and Chinese are written separately. The translations were made with AI. If something sounds wrong in your language, fix the file in [`diller`](diller) or open an issue.
 
@@ -24,7 +24,7 @@ It speaks 58 languages and picks the one Windows uses. Regional differences in S
 
 ### Windows 11
 
-1. Download **Pervaz-Kur.exe** from [Releases](../../releases) and open it. It is about 330 MB, most of it the motion of the six mascots.
+1. Download **Pervaz-Kur.exe** from [Releases](../../releases) and open it. It is about 365 MB, most of it the motion of the seven mascots.
 2. The installer is not signed. If SmartScreen warns you, make sure the file came from this repository, then choose **More info > Run anyway**.
 3. Click **Install**, then **Open Pervaz**. Later you can find Pervaz in the Start menu.
 

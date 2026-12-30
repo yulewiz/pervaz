@@ -6,7 +6,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root = Split-Path -Parent $PSScriptRoot
 $out = Join-Path $root 'target\surum'
 $data = Join-Path $out 'veri'
-$frames = @('filiz.bin','fitil.bin','kartlar.bin','pati.bin','pervane.bin','pof.bin','sahne.bin','tuplu.bin')
+$frames = @('filiz.bin','fitil.bin','kartlar.bin','manta.bin','pati.bin','pervane.bin','pof.bin','sahne.bin','tuplu.bin')
 $zip = 'Pervaz-Windows.zip'
 $setup = 'Pervaz-Kur.exe'
 $work = Join-Path $out ('.paket-' + [guid]::NewGuid().ToString('N'))
@@ -34,7 +34,7 @@ foreach ($name in $frames) {
         } finally { $f.Dispose() }
     }
 }
-if ($total -gt 340000000) { throw "Maskotlar 340 MB sinirini asti: $total" }
+if ($total -gt 370000000) { throw "Maskotlar 370 MB sinirini asti: $total" }
 New-Item -ItemType Directory -Path $work | Out-Null
 Push-Location -LiteralPath $root
 try {
@@ -83,7 +83,7 @@ try {
     $lines = foreach ($name in $setup,$zip) {
         $p = Join-Path $work $name
         $len = (Get-Item -LiteralPath $p).Length
-        if ($len -ge 360000000) { throw "360 MB siniri asildi: $name" }
+        if ($len -ge 400000000) { throw "400 MB siniri asildi: $name" }
         Write-Host "$name $len bayt"
         $hash = (Get-FileHash -LiteralPath $p -Algorithm SHA256).Hash.ToLowerInvariant()
         "$hash  $name"

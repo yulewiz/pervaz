@@ -237,7 +237,7 @@ Pervaz kaldırılsın mı?	Uninstall Pervaz?	28	650	376
 Pervaz kaldırılıyor	Uninstalling Pervaz	28	650	376
 İşlem tamamlanamadı	Something went wrong	28	650	376
 # Installer: line under the title.
-Altı maskotla birlikte yaklaşık {0} MB	About {0} MB with all six mascots	15	400	380
+Bütün maskotlarla birlikte yaklaşık {0} MB	About {0} MB with all the mascots	15	400	380
 Dosyalar kopyalanıyor ve doğrulanıyor	Copying and checking files	15	400	380
 Son adımlar tamamlanıyor	Finishing up	15	400	380
 Windows çubuğunu ayarlardan gizleyebilirsin	You can hide the Windows taskbar in settings	15	400	380

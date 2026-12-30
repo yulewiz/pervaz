@@ -1,10 +1,11 @@
 mod paket;
 mod sik;
 pub use paket::{dosya, kilit, kur, yaz};
-pub const VERI: [&str; 8] = [
+pub const VERI: [&str; 9] = [
     "filiz.bin",
     "fitil.bin",
     "kartlar.bin",
+    "manta.bin",
     "pati.bin",
     "pervane.bin",
     "pof.bin",

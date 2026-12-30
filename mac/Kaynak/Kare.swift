@@ -17,7 +17,7 @@ final class Klip {
 
 struct Maskot { let kod: String, ad: String, en: Float }
 /// Seçilebilen maskotlar; `en` birim olarak genişliği. Dosyası olmayan panelde görünmez.
-let MASKOTLAR = [Maskot(kod: "fitil", ad: "Fitil", en: 33.6), Maskot(kod: "pervane", ad: "Pervane", en: 40.6), Maskot(kod: "tuplu", ad: "Tüplü", en: 37.8), Maskot(kod: "pati", ad: "Pati", en: 37.8), Maskot(kod: "filiz", ad: "Filiz", en: 36.4), Maskot(kod: "pof", ad: "Pof", en: 37.8)]
+let MASKOTLAR = [Maskot(kod: "fitil", ad: "Fitil", en: 33.6), Maskot(kod: "pervane", ad: "Pervane", en: 40.6), Maskot(kod: "tuplu", ad: "Tüplü", en: 37.8), Maskot(kod: "pati", ad: "Pati", en: 37.8), Maskot(kod: "filiz", ad: "Filiz", en: 36.4), Maskot(kod: "pof", ad: "Pof", en: 37.8), Maskot(kod: "manta", ad: "Manta", en: 42)]
 func kareYolu(_ kod: String) -> URL {
     let ek = kod == "kartlar" ? "ftm" : "bin"
     return Bundle.main.url(forResource: kod, withExtension: ek) ?? URL(fileURLWithPath: "\(kod).\(ek)")

@@ -76,7 +76,7 @@ func cozClaude(_ m: String, _ simdi: Double) -> [Pencere] {
 func tarih(_ s: String, _ simdi: Double) -> Double? {
     let ay = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
     let t = Calendar(identifier: .gregorian), su = Date(timeIntervalSince1970: simdi)
-    var c = t.dateComponents([.year, .month, .day], from: su), gunlu = false, saatli = false
+    var c = t.dateComponents([.year, .month, .day], from: su), gunlu = false, saatli = false, yilli = false
     let buAy = c.month!
     for p in s.prefix(while: { $0 != "(" }).lowercased().split(whereSeparator: { $0 == " " || $0 == "," }) {
         if let a = ay.firstIndex(where: { p.hasPrefix($0) }) { c.month = a + 1 }
@@ -84,10 +84,10 @@ func tarih(_ s: String, _ simdi: Double) -> Double? {
             let q = p.dropLast(2).split(separator: ":")
             guard let sa = q.first.flatMap({ Int($0) }) else { return nil }
             c.hour = sa % 12 + (p.hasSuffix("pm") ? 12 : 0); c.minute = q.count > 1 ? Int(q[1]) ?? 0 : 0; saatli = true
-        } else if let g = Int(p) { c.day = g; gunlu = true }
+        } else if let g = Int(p) { if g > 31 { c.year = g; yilli = true } else { c.day = g; gunlu = true } }
     }
     guard saatli else { return nil }
-    if c.month! < buAy { c.year! += 1 }
+    if !yilli && c.month! < buAy { c.year! += 1 }
     guard let u = t.date(from: c)?.timeIntervalSince1970 else { return nil }
     return !gunlu && u <= simdi ? u + 86400 : u
 }

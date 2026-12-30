@@ -96,6 +96,8 @@ func sina(_ a: [String], _ d: Dosya, _ b: Boyaci) {
         }
         for m in MASKOTLAR { e("\(m.kod) kareleri", Dosya(m.kod)?.saglam == true) }
         e("claude bos", cozClaude("Not logged in", s).isEmpty)
+        // yıl sonunda yılı da yazar; gün sanılmasın
+        for m in ["Jan 2, 2027, 6am", "Jan 2, 2027 at 6am", "Jan 2 2027 6:00am"] { e(m, tarih(m, s).map { Calendar(identifier: .gregorian).dateComponents([.year, .month, .day, .hour], from: Date(timeIntervalSince1970: $0)) } == DateComponents(year: 2027, month: 1, day: 2, hour: 6)) }
         let c = "{\"rate_limits\":{\"limit_id\":\"codex\",\"primary\":{\"used_percent\":56.0,\"window_minutes\":10080,\"resets_at\":200},\"secondary\":null}}\n{\"rate_limits\":{\"limit_id\":\"baska\"}}"
         let eski = Limit(pencereler: [Pencere(dakika: 300, kalan: 5, yenilenme: 10, ek: "")], okundu: Date().timeIntervalSince1970 - 60)
         e("taze", Ayar.taze(eski)?.pencereler[0].kalan == 100 && Ayar.taze(Limit(pencereler: [], okundu: 0)) == nil)
@@ -120,7 +122,7 @@ func sina(_ a: [String], _ d: Dosya, _ b: Boyaci) {
                 if let k = d.klipler[m.klip] { bekle(d, k, Int(m.kare) / d.parca) }
                 m.adim(1 / 60); sn += 1 / 60
                 if m.oynayan != nil { bas = true }
-                if abs(m.x - once) > 6.5 { e("\(g) atladi \(once) \(m.x) \(m.klip)", false) }
+                if abs(m.x - once) > (m.klip.hasPrefix("dalis") ? 90 : 6.5) { e("\(g) atladi \(once) \(m.x) \(m.klip)", false) }
                 once = m.x; enSag = max(enSag, m.x); enSol = min(enSol, m.x)
                 if bas && m.bosta { break }
             }

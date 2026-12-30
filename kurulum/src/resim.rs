@@ -18,7 +18,7 @@ pub const EN: i32 = 416;
 pub const BOY: i32 = 332;
 /// Kurulunca kapladığı yer
 /// Kurulan boy, paket/windows.ps1 gerçeğiyle karşılaştırır
-const MB: u32 = 330;
+const MB: u32 = 364;
 #[derive(Clone, Copy, PartialEq)]
 pub enum Ekran {
     Hos,
@@ -195,7 +195,7 @@ impl Cizer {
             let (baslik, alt, dugme) = match e {
                 Ekran::Hos => (
                     dil::c("Pervaz'a hoş geldin"),
-                    dil::d("Altı maskotla birlikte yaklaşık {0} MB", &[&MB]),
+                    dil::d("Bütün maskotlarla birlikte yaklaşık {0} MB", &[&MB]),
                     dil::c("Kur"),
                 ),
                 Ekran::Kur(98..) => (

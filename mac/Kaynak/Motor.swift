@@ -86,6 +86,8 @@ final class Motor {
     private var kirp = 3.0, bakin = 20.0, saat = 0.0, beklenen: Double?
     private(set) var sonlar: [(Gosteri, Double)] = []
     var oyuncu = false, sade = false
+    /// sıradaki yolu dalarak mı gidecek (yalnız Manta)
+    private var dalacak = false
     /// evinden ekranın sağ ucuna kalan yer, birim
     var sagYer: Float = 200
     /// evinin solunda gezebileceği yer, birim; Dock'un yanındaysa yoktur
@@ -115,6 +117,8 @@ final class Motor {
         let l = g.klipler(Int.random(in: 1...3))
         guard l.allSatisfy({ d.klipler[$0.0] != nil }) else { return }
         for (k, _) in l { onden(k) }
+        dalacak = d.klipler["dalisR"] != nil && Int.random(in: 0..<5) == 0
+        if dalacak { onden("dalisR"); onden("dalisL") }
         for k in ["yurBasL", "yurL", "yurDurL", "yurBasR", "yurR", "yurDurR"] where !g.simgesiz || g == .gez { onden(k) }
         simgeYeri = b + Self.SIMGE; uzanti = (min(0, b), max(0, b))
         if g == .tur {
@@ -166,6 +170,9 @@ final class Motor {
     private func yolaCik(_ b: Float) {
         let fark = b - yer - kay
         if abs(fark) < 1.5 { yer = b; kay = 0; return siradaki() }
+        // Manta uzağa kimi zaman dalarak gider: Dock'un üstünden suya girer, varacağı yerde çıkar. Eve hep yüzerek döner.
+        let dal = fark > 0 ? "dalisR" : "dalisL", dalsin = dalacak; dalacak = false
+        if dalsin, abs(fark) > 100, abs(fark) < 900, !adimlar.isEmpty, d.klipler[dal] != nil { oynat(dal, 1); yol = Yol(a: yer, b: b, l: [(dal, 0, 1)]); return }
         let y = fark > 0 ? "R" : "L", kos = abs(fark) > 82 ? "kos" : "yur"
         let (ba, de, du) = (kos + "Bas" + y, kos + y, kos + "Dur" + y)
         func en(_ k: String) -> Float { abs(d.klipler[k]?.son ?? 1) }
@@ -233,6 +240,8 @@ final class Motor {
         }
         if k.n > d.parca { let s = Int(kare) / d.parca + 1; onden(klip, s * d.parca < k.n ? s : (tekrar > 0 || k.dongu ? 0 : s)) }
         sahne = k.sahne[min(Int(kare), k.n - 1)]
+        // Windows'ta çubuğun üst kenarına çıkar; burada zemin zaten Dock'un üst kenarıdır
+        if klip.hasPrefix("dalis") { sahne.y = 0 }
         // haberini simgenin üstünde el sallayarak verir
         if klip == "selam", oynayan?.haberci == true { sahne.y += Self.TEPE }
         if let y = yol { let (_, a, b) = y.l[y.i]; let t = a + (b - a) * min(1, max(0, sahne.x / (k.son == 0 ? 1 : k.son))); x = y.a + (y.b - y.a) * t + kay * (1 - t) }

@@ -166,7 +166,7 @@ fn tarih(s: &str, simdi: i64) -> Option<i64> {
     let s = s.split('(').next()?.to_lowercase();
     let mut t = yerel(simdi);
     (t.wSecond, t.wMilliseconds) = (0, 0);
-    let (bu_ay, mut gunlu, mut saatli) = (t.wMonth, false, false);
+    let (bu_ay, mut gunlu, mut saatli, mut yilli) = (t.wMonth, false, false, false);
     for p in s.split([' ', ',']).filter(|p| !p.is_empty()) {
         if let Some(a) = AY.iter().position(|a| p.starts_with(a)) { t.wMonth = a as u16 + 1; }
         else if let Some(q) = p.strip_suffix("am").or(p.strip_suffix("pm")) {
@@ -174,10 +174,10 @@ fn tarih(s: &str, simdi: i64) -> Option<i64> {
             t.wHour = sa.parse::<u16>().ok()? % 12 + if p.ends_with("pm") { 12 } else { 0 };
             t.wMinute = dk.parse().ok()?;
             saatli = true;
-        } else if let Ok(g) = p.parse() { t.wDay = g; gunlu = true; }
+        } else if let Ok(g) = p.parse() { if g > 31 { t.wYear = g; yilli = true; } else { t.wDay = g; gunlu = true; } }
     }
     if !saatli { return None; }
-    if t.wMonth < bu_ay { t.wYear += 1; }
+    if !yilli && t.wMonth < bu_ay { t.wYear += 1; }
     let u = unix(&t)?;
     Some(if !gunlu && u <= simdi { u + 86400 } else { u })
 }
@@ -202,7 +202,7 @@ fn canli_codex() { for _ in 0..2 { let t = std::time::Instant::now(); let l = co
 /// Elle: Claude'a gerçekten sorar
 #[test]
 #[ignore]
-fn canli_claude() { let l = claude_sor().expect("cevap yok"); println!("{:?}", l.pencereler.iter().map(|p| (p.dakika, p.kalan, p.ek.clone())).collect::<Vec<_>>()); }
+fn canli_claude() { let l = claude_sor().expect("cevap yok"); println!("{:?}", l.pencereler.iter().map(|p| { let t = yerel(p.yenilenme); (p.dakika, p.kalan, p.ek.clone(), t.wYear, t.wMonth, t.wDay, t.wHour) }).collect::<Vec<_>>()); }
 #[test]
 fn claude_okuma() {
     let simdi = 1_798_190_000; // 25 Aralık 2026
@@ -211,6 +211,8 @@ fn claude_okuma() {
     let g = |i: usize| { let t = yerel(l[i].yenilenme); (t.wYear, t.wMonth, t.wDay, t.wHour, t.wMinute) };
     assert!(l[0].yenilenme > simdi && l[0].yenilenme - simdi <= 86400 && (g(0).3, g(0).4) == (23, 30));
     assert_eq!((g(1), g(2)), ((2026, 12, 28, 6, 0), (2027, 1, 2, 6, 0)));
+    // yıl sonunda yılı da yazar; gün sanılmasın
+    for m in ["Jan 2, 2027, 6am", "Jan 2, 2027 at 6am", "Jan 2 2027 6:00am"] { let t = yerel(tarih(m, simdi).unwrap()); assert_eq!((t.wYear, t.wMonth, t.wDay, t.wHour), (2027, 1, 2, 6), "{m}"); }
     assert!(coz_claude("Not logged in", simdi).is_empty());
 }
 

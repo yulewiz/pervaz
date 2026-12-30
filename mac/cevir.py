@@ -5,7 +5,7 @@ import sys, shutil
 kaynak, hedef = map(Path, sys.argv[1:3])
 if kaynak.is_dir():
     hedef.mkdir(parents=True, exist_ok=True)
-    for ad in ('fitil','pervane','tuplu','pati','filiz','pof'):
+    for ad in ('fitil','pervane','tuplu','pati','filiz','pof','manta'):
         f = kaynak/(ad+'.bin')
         with f.open('rb') as g:
             if g.read(4) != b'FTL3': raise ValueError(f)

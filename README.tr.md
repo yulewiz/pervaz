@@ -4,7 +4,7 @@
 
 Windows 11'in alt çubuğunun yerine geçen, Rust ile yazılmış koyu bir çubuk. Üstünde de kafası yanan küçük bir mum yaşıyor. Adı Fitil.
 
-![Altı maskot çubuğun üstünde, arkada gece treni](gorsel/kapak.webp)
+![Maskotlar çubuğun üstünde, arkada gece treni](gorsel/kapak.webp)
 
 ## Neler var
 
@@ -16,7 +16,7 @@ Windows 11'in alt çubuğunun yerine geçen, Rust ile yazılmış koyu bir çubu
 - **Haberci:** Claude masaüstü uygulaması bir işi bitirince ya da senden cevap bekleyince maskot simgesine koşup söyler.
 - **Temalar:** yedi düz renk ve dört hareketli manzara (Kıyı, Sakura, Fırtına, Son Sefer).
 - **Klasör pencereleri:** başlık temanın rengini alır, sağ üstte sarı, yeşil ve kırmızı yuvarlak tuşlar durur.
-- **Maskotlar:** Fitil, Pervane, Tüplü, Pati, Filiz ve Pof. Hangi uygulamada olduğunu tanır, ona göre bir şeyler yaparlar. Kapatınca hareketleri belleğe hiç yüklenmez.
+- **Maskotlar:** Fitil, Pervane, Tüplü, Pati, Filiz, Pof ve Manta. Hangi uygulamada olduğunu tanır, ona göre bir şeyler yaparlar. Kapatınca hareketleri belleğe hiç yüklenmez.
 
 58 dilde çalışır, Windows'unkini kendi seçer. İspanyolcanın, Portekizcenin, Fransızcanın, İngilizcenin ve Çincenin bölge farkları ayrı yazıldı. Çeviriler yapay zekâyla hazırlandı. Kulağına yanlış gelen bir şey görürsen [`diller`](diller) klasöründeki dosyayı düzelt ya da bir konu aç.
 
@@ -24,7 +24,7 @@ Windows 11'in alt çubuğunun yerine geçen, Rust ile yazılmış koyu bir çubu
 
 ### Windows 11
 
-1. [Sürümler](../../releases) sayfasından **Pervaz-Kur.exe** dosyasını indir ve aç. Yaklaşık 330 MB, çoğu altı maskotun hareketleri.
+1. [Sürümler](../../releases) sayfasından **Pervaz-Kur.exe** dosyasını indir ve aç. Yaklaşık 365 MB, çoğu yedi maskotun hareketleri.
 2. Kurulum imzasız. SmartScreen uyarısı çıkarsa dosyayı bu depodan indirdiğinden emin ol. **Ek bilgi > Yine de çalıştır** seçeneğini kullan.
 3. **Kur**, ardından **Pervaz'ı aç** düğmesine bas. Sonraki açılışlarda Başlat menüsünde Pervaz'ı ara.
 

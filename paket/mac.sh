@@ -16,7 +16,7 @@ trap 'rm -rf "$gecici"' EXIT
 icerik="$gecici/disk/Fitil.app/Contents"
 mkdir -p "$icerik/MacOS" "$icerik/Resources"
 
-for ad in fitil pervane tuplu pati filiz pof kartlar; do
+for ad in fitil pervane tuplu pati filiz pof manta kartlar; do
     f="$kare/$ad.bin"; im=FTL3
     if [[ "$ad" == kartlar ]]; then f="$kare/kartlar.ftm"; im=FTM1; fi
     if [[ ! -f "$f" || -L "$f" || $(head -c 4 "$f") != "$im" || $(stat -f %z "$f") -le 46 ]]; then

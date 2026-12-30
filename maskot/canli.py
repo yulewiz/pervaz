@@ -335,4 +335,5 @@ class Pof(Maskot):
         if k is None: self.al2.data.energy *= .25
         self.tel(p, B)
 
-MASKOT = dict(pervane=Pervane, tuplu=Tuplu, pati=Pati, filiz=Filiz, pof=Pof)
+from vatoz import Manta
+MASKOT = dict(pervane=Pervane, tuplu=Tuplu, pati=Pati, filiz=Filiz, pof=Pof, manta=Manta)

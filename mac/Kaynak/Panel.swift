@@ -114,8 +114,8 @@ struct LimitKart: View {
         }.padding(12).background(.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 }
-/// Maskot kutusunun kenarı
-let PORTRE: CGFloat = 36
+/// Maskot kutusunun kenarı; yedi kutu yan yana sığsın diye küçülür
+let PORTRE: CGFloat = OLANLAR.count > 6 ? 31 : 36
 struct Panel: View {
     @ObservedObject var a = Ayar.bir
     @State private var acilis = SMAppService.mainApp.status == .enabled
