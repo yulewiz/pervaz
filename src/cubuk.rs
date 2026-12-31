@@ -169,6 +169,10 @@ struct Cubuk {
     /// çubuğun üstüne kadar inen bir pencere var (aşağı inme hâlinde)
     ortulu: bool,
     inik: bool,
+    /// simge durumundan en son ne zaman geri çıkarıldı
+    kucuktu: Option<Instant>,
+    /// geri çıktı ama yerine henüz oturmadı
+    yer_ister: bool,
     /// inikken kenardan çağrıldı
     cagrildi: bool,
     /// ayar değişirken inik çubuk bu ana kadar görünür
@@ -338,7 +342,7 @@ impl Cubuk {
             let c = Cizer::yeni()?;
             let ayar = Ayar::oku();
             tema_sec(ayar.tema);
-            let gorsel = pencere_ac(w!("PervazGorsel"), Some(olay::bos_proc), WS_EX_NOREDIRECTIONBITMAP | WS_EX_TRANSPARENT | WS_EX_LAYERED | WS_EX_NOACTIVATE)?;
+            let gorsel = pencere_ac(w!("PervazGorsel"), Some(olay::gorsel_proc), WS_EX_NOREDIRECTIONBITMAP | WS_EX_TRANSPARENT | WS_EX_LAYERED | WS_EX_NOACTIVATE)?;
             let girdi = pencere_ac(guvence::GIRDI_SINIF, Some(olay::cubuk_proc), WS_EX_LAYERED | WS_EX_NOACTIVATE)?;
             SetLayeredWindowAttributes(girdi, COLORREF(0), 1, LWA_ALPHA)?;
             SetLayeredWindowAttributes(gorsel, COLORREF(0), 255, LWA_ALPHA)?;
@@ -353,7 +357,7 @@ impl Cubuk {
             kat.Children()?.InsertAtTop(&kok)?;
             let g = Self::cerceve(&c, s, ayar.kose, &kok)?;
             let limit_claude = ayar.claude.then(crate::limit::claude_son).flatten();
-            Ok(Self { c, ayar, isci: Isci::yeni(girdi)?, ekran, s, sikis: 1.0, gorsel, girdi, _hedef: hedef, kok, oyun: oyun::Oyun::yeni(), haber: Default::default(), kalan: Default::default(), sahne: None, arka: Default::default(), yuva_x: 0.0, halkalar: vec![], saat_yeri: (0.0, 0.0, 0.0, 0.0), saat_sag: 0.0, rakam_sag: 0.0, g, dakika: (99, 99), sag_en: 0.0, dil_x: 0.0, diller: Default::default(), tarama: 0, ses_x: 0.0, saat_bas: 0.0, zil_bas: 0.0, ses: Ses::yeni(girdi).ok(), veri: Veri { limit_claude, ..Default::default() }, kapak_kim: String::new(), pano: None, yapisik: false, ortulu: false, inik: false, cagrildi: false, cikar: None, alan: (None, 0), goster: None, on_kancasi: None, etiket: None, ogeler: vec![], okunmayan: vec![], sozluk: HashMap::new(),
+            Ok(Self { c, ayar, isci: Isci::yeni(girdi)?, ekran, s, sikis: 1.0, gorsel, girdi, _hedef: hedef, kok, oyun: oyun::Oyun::yeni(), haber: Default::default(), kalan: Default::default(), sahne: None, arka: Default::default(), yuva_x: 0.0, halkalar: vec![], saat_yeri: (0.0, 0.0, 0.0, 0.0), saat_sag: 0.0, rakam_sag: 0.0, g, dakika: (99, 99), sag_en: 0.0, dil_x: 0.0, diller: Default::default(), tarama: 0, ses_x: 0.0, saat_bas: 0.0, zil_bas: 0.0, ses: Ses::yeni(girdi).ok(), veri: Veri { limit_claude, ..Default::default() }, kapak_kim: String::new(), pano: None, yapisik: false, ortulu: false, inik: false, kucuktu: None, yer_ister: false, cagrildi: false, cikar: None, alan: (None, 0), goster: None, on_kancasi: None, etiket: None, ogeler: vec![], okunmayan: vec![], sozluk: HashMap::new(),
                 teker: Teker { son: Instant::now(), kim: None, dedi: false, yer: (None, Instant::now()) }, ses_isik: None, menu: None, menu_kim: None, onizle: None, onizle_aday: 0, bas: None, ayr: None, ad, mon: e.mon, ana: e.r, alt: 0, taban: 0, fx: None, basili: None, tasi: None, gecmis: vec![], gez: None, sekme: None, kenar_x: 0.0, onde: 0, genis: false, kayan: false,
                 son: Instant::now(), acilis: Instant::now(), gizli: false, claude_son: None, silinen: vec![], tepsi: (true, 0), tepsi_kancasi: None, serit_ust: 0, tut: None, girdi_sol: 0.0, cubuk_x: 0.0, cubuk_en: 0.0, saat_x: 0.0 })
         }
@@ -553,7 +557,7 @@ impl Cubuk {
             o.pencereler.retain(|h| y.contains(h));
             for h in y { if !o.pencereler.contains(&h) { o.pencereler.push(h); } }
             // bakılacak pencere kalmadıysa uyarısı da kalkar
-            if o.pencereler.is_empty() && !(o.kimlik == CLAUDE && self.haber.okunmamis()) && let Some(r) = o.rozet.take() { o.ic.Children()?.Remove(&r)?; }
+            if o.pencereler.is_empty() && !haber::kimin(&o.kimlik).is_some_and(|k| self.haber.okunmamis(k)) && let Some(r) = o.rozet.take() { o.ic.Children()?.Remove(&r)?; }
         }
         let mut i = 1;
         while i < self.ogeler.len() {
@@ -575,14 +579,18 @@ impl Cubuk {
         Ok(())
     }
 
-    fn one_bak(&mut self) -> Result<()> {
+    /// Öndeki pencere ve en üst sahibi; bizim pencerelerimiz sayılmaz
+    fn ondeki() -> Option<(isize, isize)> {
         let h = unsafe { GetForegroundWindow() };
         let mut pid = 0;
         unsafe { GetWindowThreadProcessId(h, Some(&mut pid)); }
-        if pid == unsafe { GetCurrentProcessId() } { return Ok(()); }
-        self.diller.pencere = h.0 as isize;
+        if pid == unsafe { GetCurrentProcessId() } { return None; }
         let ust = unsafe { GetAncestor(h, GA_ROOTOWNER) };
-        self.onde = if ust.is_invalid() { h.0 as isize } else { ust.0 as isize };
+        Some((h.0 as isize, if ust.is_invalid() { h.0 as isize } else { ust.0 as isize }))
+    }
+    fn one_bak(&mut self) -> Result<()> {
+        let Some((h, ust)) = Self::ondeki() else { return Ok(()) };
+        (self.diller.pencere, self.onde) = (h, ust);
         self.onu_dinle();
         self.yapis()?;
         let onde = self.onde;
@@ -591,7 +599,7 @@ impl Cubuk {
         self.gecmis.truncate(80);
         if let Some(o) = self.ogeler.iter_mut().find(|o| o.pencereler.contains(&onde)) {
             if let Some(r) = o.rozet.take() { o.ic.Children()?.Remove(&r)?; }
-            if o.kimlik == CLAUDE { self.haber_okundu()?; }
+            if let Some(k) = haber::kimin(&o.kimlik) { self.haber_okundu(k)?; }
         }
         self.isaretle()?;
         self.gizlenme()
@@ -622,12 +630,12 @@ impl Cubuk {
     fn uyar(&mut self, h: isize) -> Result<()> {
         let Some(i) = self.ogeler.iter().position(|o| o.pencereler.contains(&h)) else { return Ok(()) };
         if self.ogeler[i].rozet.is_some() || self.onde == h { return Ok(()); }
-        if self.ogeler[i].kimlik == CLAUDE { self.claude_yandi(); }
+        if let Some(k) = haber::kimin(&self.ogeler[i].kimlik) { self.haberci_yandi(k); }
         self.rozet_koy(i)
     }
     fn rozet_koy(&mut self, i: usize) -> Result<()> {
-        // cevap bekleyen Claude'un işaretinde soru işareti durur, okunsun diye biraz daha iridir
-        let soru = self.ogeler[i].kimlik == CLAUDE && self.haber.bekleyen();
+        // cevap bekleyen Claude'un ya da ChatGPT'nin işaretinde soru işareti durur, okunsun diye biraz daha iridir
+        let soru = haber::kimin(&self.ogeler[i].kimlik).is_some_and(|k| self.haber.bekleyen(k));
         let n = if soru { (21.0 * self.s).max(16.0 * self.ekran).round() } else { 16.0 * self.s };
         let b = self.c.bicim(n * 0.74, 800, DWRITE_TEXT_ALIGNMENT_CENTER)?;
         let f = self.c.yuzey(n, n, |dc| unsafe {
@@ -888,6 +896,7 @@ impl Cubuk {
         let alt = self.panel_alt();
         if let Some(m) = self.menu.as_mut().filter(|m| m.p.acik) { m.yerles(&self.c, alt, false)?; }
         if let Some(p) = self.pano.as_mut().filter(|p| p.p.acik) { p.yerles(&self.c, alt)?; }
+        self.yer_ister = false;
         Ok(())
     }
     /// Panellerin alt kenarı: çubuğun biraz üstü
@@ -980,7 +989,24 @@ impl Cubuk {
         Ok(())
     }
 
+    /// Kabuk yeniden başlarken çubuk simge durumuna indirilebiliyor. Hemen geri çıkar; biri durmadan indiriyorsa saniyede bir dener.
+    fn kucuk_kalma(&mut self) {
+        if self.gizli { return; }
+        if [self.gorsel, self.girdi].iter().any(|h| unsafe { IsIconic(*h) }.as_bool()) {
+            let gecen = self.kucuktu.map_or(u128::MAX, |t| t.elapsed().as_millis());
+            if gecen < 900 { sayac(T_BAK2, 900 - gecen as u32); return; }
+            if gecen > 60_000 { kayit("cubuk simge durumuna indirilmisti, geri cikti"); }
+            for h in [self.gorsel, self.girdi] { crate::panel::kucukse_ac(h); }
+            (self.kucuktu, self.yer_ister) = (Some(Instant::now()), true);
+        }
+        // ekran o an bulunamadıysa ya da yer verilemediyse bir sonraki bakışta yine denenir; öteki işler bunu beklemez
+        if self.yer_ister && let Err(e) = self.yerles() && self.kucuktu.is_some_and(|t| t.elapsed().as_millis() < 900) { kayit(&format!("cubuk yerine oturamadi: {e}")); }
+    }
+
     fn bak(&mut self) -> Result<()> {
+        self.kucuk_kalma();
+        // geçiş haberi pencere daha değişirken gelmiş olabilir
+        if Self::ondeki().is_some_and(|(h, ust)| h != 0 && ust != self.onde) { self.one_bak()?; self.klavye_bak()?; }
         self.asili_kalma()?;
         self.yapis()?;
         self.oyun_bak();
@@ -1506,7 +1532,7 @@ impl Cubuk {
             K::Tus | K::Sekme => tus::dinle(self.ayar.tus, self.ayar.sekme),
             K::Klasor => if self.ad.is_none() { klasor::uygula(self.ayar.klasor); },
             K::Isaret => self.baslat_parla()?,
-            K::Haber => self.haber_kur()?,
+            K::Haber | K::HaberGpt => self.haber_kur()?,
             K::Kalan => self.kalan_kur(false)?,
             K::Tepsi => { self.tepsi_kur()?; self.sigdir()?; self.dinlen()?; }
             K::Sahne => self.sahne_kur()?,
@@ -1858,7 +1884,7 @@ impl Cubuk {
         let Some(g) = &mut self.gez else { return Ok(()) };
         // Alt'ın bırakıldığı duyulmadıysa panel ekranda kalmasın
         if !olay::DENEME.load(std::sync::atomic::Ordering::Relaxed) && unsafe { GetAsyncKeyState(VK_MENU.0 as i32) } >= 0 { return self.gez_bitir(true); }
-        if g.ayikla(|h| unsafe { IsWindow(Some(pen::hw(h))).as_bool() }) || !self.sekme.as_ref().is_some_and(|s| s.acik()) {
+        if g.ayikla(|h| unsafe { IsWindow(Some(pen::hw(h))).as_bool() }) || !self.sekme.as_ref().is_some_and(|s| s.acik() && !s.kucuk()) {
             self.gez_goster()?;
         } else if let Some(i) = self.sekme.as_mut().and_then(|s| s.bekleyen()) {
             if let Some(g) = &mut self.gez { g.sec = i; }
@@ -2089,7 +2115,7 @@ impl Cubuk {
             Olay::Menude => self.menude_bak()?,
             Olay::Kalan => self.kalan_yaz(),
             Olay::FitilOyna(102) => self.kalan_dene()?,
-            Olay::FitilOyna(n @ 111..=115) => self.haber_dene(n - 110)?,
+            Olay::FitilOyna(n @ 111..=119) => self.haber_dene(n - 110)?,
             Olay::FitilOyna(100) => self.tikla(arka::OK)?,
             Olay::FitilOyna(101) => {
                 kayit(&format!("yerler {}", self.ogeler.iter().map(|o| (o.x + self.sb() / 2.0).to_string()).collect::<Vec<_>>().join(" ")));

@@ -127,6 +127,7 @@ pub unsafe extern "system" fn cubuk_proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM
         }
         // gezgin pencere alanını kendine göre yeniden yazdı
         WM_SETTINGCHANGE if wp.0 == SPI_SETWORKAREA.0 as usize => sayac(T_BAK2, 40),
+        WM_SIZE if wp.0 == SIZE_MINIMIZED as usize => sayac(T_BAK2, 40),
         WM_DISPLAYCHANGE => it(Olay::Ekranlar),
         WM_DPICHANGED => it(Olay::Yer),
         // dışarıdan kapatılınca (Görev Yöneticisi) yarım kalmasın: hangi çubuğa gelirse gelsin hepsi kapanır
@@ -219,6 +220,11 @@ pub unsafe extern "system" fn haber_proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM
         WM_SETCURSOR => unsafe { SetCursor(LoadCursorW(None, IDC_HAND).ok()); LRESULT(1) },
         _ => unsafe { DefWindowProcW(h, m, wp, lp) },
     }
+}
+/// Çubuğun çizildiği pencere: yalnız simge durumuna indirildiğini haber verir
+pub unsafe extern "system" fn gorsel_proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
+    if m == WM_SIZE && wp.0 == SIZE_MINIMIZED as usize { sayac(T_BAK2, 40); }
+    unsafe { DefWindowProcW(h, m, wp, lp) }
 }
 pub unsafe extern "system" fn bos_proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESULT { unsafe { DefWindowProcW(h, m, wp, lp) } }
 

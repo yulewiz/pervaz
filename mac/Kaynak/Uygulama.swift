@@ -40,7 +40,7 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private let dockKuyrugu = DispatchQueue(label: "fitil.dock", qos: .userInitiated)
     private var sonBoy = 0.0, dockHali = "", dockBakis = 0.0, kapandi = 0.0, paneldenOnce: NSRunningApplication?
     private var menuLimit: (Limit?, Limit?, Bool, Bool) = (nil, nil, true, true)
-    private var izleyici: Izleyici?, okunmamis: [Haber] = [], haberSirasi: [Int32] = [], donunce: [Int32] = []
+    private var izleyiciler: [Kim: Izler] = [:], okunmamis: [Haber] = [], haberSirasi: [Int32] = [], donunce: [Int32] = []
     /// sıradaki haberin beklemeye başladığı an
     private var siraBas: (no: Int32, an: Double)?
     private var kart: (no: Int32, katman: CALayer, yer: CGRect, yanda: Bool, acildi: Double, bitis: Double)?
@@ -293,8 +293,8 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private func onde(_ a: NSRunningApplication?) {
         guard let a, a.bundleIdentifier != Bundle.main.bundleIdentifier else { return }
         (ondeki, cesit, ondeBas, tepki) = (a, tani(a), motor.zaman, false)
-        // Claude'a geçen haberi görmüştür
-        if a.bundleIdentifier == Self.CLAUDE, deneme?.haber == nil { haberOkundu() }
+        // Claude'a ya da ChatGPT'ye geçen onun haberini görmüştür
+        if deneme?.haber == nil { for k in Kim.allCases where k.paketler.contains(a.bundleIdentifier ?? "") { haberOkundu(k) } }
     }
     /// Simge tam o noktada çıksın diye maskotun gideceği yer; ekranın ucuna sığmıyorsa boş döner
     private func varis(_ x: CGFloat) -> Float? {
@@ -375,28 +375,35 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         if let (g, a) = sirali(tik: true) { oyna(g, a) } else if let g = motor.sec(Gosteri.buyukler) { oyna(g, ondeki) }
     }
 
-    // ---------- Claude'un haberi ----------
-    private static let CLAUDE = "com.anthropic.claudefordesktop"
+    // ---------- Claude'un ve ChatGPT'nin haberi ----------
     private func haberKur() {
-        let ac = ayar.haber && ayar.gorunur
-        guard ac != (izleyici != nil) else { return }
-        izleyici?.dur(); izleyici = nil
-        if ac { izleyici = Izleyici(deneme?.haber ?? NSHomeDirectory() + "/.claude/sessions") { [weak self] l in guard let self, self.izleyici != nil else { return }; l.forEach(self.olan) } }
-        else { haberOkundu() }
+        for k in Kim.allCases {
+            let ac = (k == .claude ? ayar.haber : ayar.haberGpt) && ayar.gorunur
+            guard ac != (izleyiciler[k] != nil) else { continue }
+            izleyiciler.removeValue(forKey: k)?.dur()
+            guard ac else { haberOkundu(k); continue }
+            let ver: ([Olan]) -> Void = { [weak self] l in guard let self, self.izleyiciler[k] != nil else { return }; l.forEach(self.olan) }
+            // denemede ikisi de aynı sahte klasöre bakar
+            izleyiciler[k] = k == .claude ? Izleyici(deneme?.haber ?? NSHomeDirectory() + "/.claude/sessions", ver) : CodexIzleyici(deneme?.haber ?? NSHomeDirectory() + "/.codex", ver)
+        }
     }
     private func olan(_ o: Olan) {
         let no: Int32 = switch o { case .haber(let h): h.no; case .gecti(let n): n }
         okunmamis.removeAll { $0.no == no }; haberSirasi.removeAll { $0 == no }; donunce.removeAll { $0 == no }
         if kart?.no == no { kartKapat() }
-        if case .haber(let h) = o, deneme?.haber != nil || !claudeOnde { okunmamis.append(h); haberSirasi.append(no) }
-        if deneme?.haber != nil { switch o { case .haber(let h): print("haber", h.ne); case .gecti: print("haber eskidi") } }
+        if case .haber(let h) = o, deneme?.haber != nil || !onunde(Kim(no)) { okunmamis.append(h); haberSirasi.append(no) }
+        if deneme?.haber != nil { switch o { case .haber(let h): print("haber", Kim(no), h.ne); case .gecti: print("haber eskidi", Kim(no)) } }
     }
-    private var claudeOnde: Bool { NSWorkspace.shared.frontmostApplication?.bundleIdentifier == Self.CLAUDE }
-    private func haberOkundu() { okunmamis = []; haberSirasi = []; donunce = []; kartKapat() }
+    private func onunde(_ k: Kim) -> Bool { k.paketler.contains(NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "") }
+    /// Uygulama açıldı: onun söyleyeceği bir şey kalmadı, öbürününki durur
+    private func haberOkundu(_ k: Kim) {
+        okunmamis.removeAll { Kim($0.no) == k }; haberSirasi.removeAll { Kim($0) == k }; donunce.removeAll { Kim($0) == k }
+        if let n = kart?.no, Kim(n) == k { kartKapat() }
+    }
     /// Sıradaki haberi söyler, süresi dolan balonu kapatır. Dönen: haberle uğraşıyor, başka işe başlamasın.
     private func haberBak(_ bos: Double) -> Bool {
         guard !okunmamis.isEmpty || kart != nil else { return false }
-        if claudeOnde, deneme?.haber == nil { haberOkundu(); return false }
+        if deneme?.haber == nil { for k in Kim.allCases where onunde(k) { haberOkundu(k) }; if okunmamis.isEmpty, kart == nil { return false } }
         let s = ProcessInfo.processInfo.systemUptime
         if var k = kart {
             // indiyse balon da çok kalmaz
@@ -407,12 +414,12 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         // başında kimse yokken söylenenler, dönünce bir kez daha söylenir
         if bos < 2, !donunce.isEmpty { haberSirasi += donunce.filter { !haberSirasi.contains($0) }; donunce = [] }
         guard let no = haberSirasi.first, tutus == nil, !acilir.isShown else { return false }
-        guard let h = okunmamis.first(where: { $0.no == no }), let c = NSRunningApplication.runningApplications(withBundleIdentifier: Self.CLAUDE).first else { haberSirasi.removeFirst(); siraBas = nil; return false }
+        guard let h = okunmamis.first(where: { $0.no == no }), let c = Kim(no).paketler.lazy.compactMap({ NSRunningApplication.runningApplications(withBundleIdentifier: $0).first }).first else { haberSirasi.removeFirst(); siraBas = nil; return false }
         if siraBas?.no != no { siraBas = (no, s) }
         guard dockHazir() else { return true }
-        // Claude'un yeri bilinmiyorsa haberi olduğu yerde verir
+        // simgenin yeri bilinmiyorsa haberi olduğu yerde verir
         if motor.bosta, yerGerek, dockYeri(c).flatMap(varis) == nil { if !motor.sade { motor.basla(.selam) }; kartAc(h, c); haberSirasi.removeFirst(); siraBas = nil; if bos >= 60 { donunce.append(no) }; return true }
-        // başka bir oyunun ortasındaysa beş saniyeden çok bekletmez, balon Claude'un üstünde onsuz açılır; yeri bilinmiyorsa eve dönmesi beklenir
+        // başka bir oyunun ortasındaysa beş saniyeden çok bekletmez, balon simgenin üstünde onsuz açılır; yeri bilinmiyorsa eve dönmesi beklenir
         let gecikti = dockYeri(c) != nil && s - siraBas!.an > 5 && !motor.bosta && motor.oynayan?.haberci != true
         if motor.konusuyor || motor.sade || gecikti { kartAc(h, c); haberSirasi.removeFirst(); siraBas = nil; if bos >= 60 { donunce.append(no) }; return true }
         if motor.uyuyor { motor.uyan(); return true }
@@ -442,7 +449,7 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         let g = CABasicAnimation(keyPath: "opacity"); (g.fromValue, g.toValue, g.duration) = (0, 1, 0.14); b.add(g, forKey: "gor")
         let s = ProcessInfo.processInfo.systemUptime
         kart = (h.no, b, CGRect(x: x, y: y, width: r.ic.width, height: r.ic.height), yanda, s, s + 6.2)
-        NSAccessibility.post(element: pencere!, notification: .announcementRequested, userInfo: [.announcement: sozu(h.ne), .priority: NSAccessibilityPriorityLevel.medium.rawValue])
+        NSAccessibility.post(element: pencere!, notification: .announcementRequested, userInfo: [.announcement: sozu(h), .priority: NSAccessibilityPriorityLevel.medium.rawValue])
         if deneme?.haber != nil { deneme!.balonTik(pencere, kart!.yer) }
         if deneme?.haber != nil { print("balon", dolu ? "yuksek" : "", kart!.yer.offsetBy(dx: f.minX, dy: f.minY), kuyruk, "simge", Int(orta)) }
     }
@@ -452,10 +459,12 @@ final class Uygulama: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         CATransaction.begin(); CATransaction.setCompletionBlock { b.removeFromSuperlayer() }
         CATransaction.setAnimationDuration(0.15); b.opacity = 0; CATransaction.commit()
     }
-    /// Balona tıklanınca Claude öne gelir
+    /// Balona tıklanınca haberi veren öne gelir; açık olan, olmayandan önce
     private func kartTik() {
-        haberOkundu()
-        guard let y = NSWorkspace.shared.urlForApplication(withBundleIdentifier: Self.CLAUDE) else { return }
+        guard let n = kart?.no else { return }
+        let l = Kim(n).paketler
+        haberOkundu(Kim(n))
+        guard let y = l.lazy.compactMap({ NSRunningApplication.runningApplications(withBundleIdentifier: $0).first?.bundleURL }).first ?? l.lazy.compactMap({ NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }).first else { return }
         let a = NSWorkspace.OpenConfiguration(); a.activates = true
         if deneme != nil { print("balona tiklandi") }
         NSWorkspace.shared.openApplication(at: y, configuration: a)

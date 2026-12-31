@@ -15,10 +15,10 @@ use windows::Win32::UI::WindowsAndMessaging::*;
 use windows::core::{Result, w};
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum K { Boyut, Simge, Genislik, Alt, Kose, Buyume, Tema, Hal, Bek, Claude, Codex, Ses, Tarih, Acilis, WinCubugu, Ekranlar, Tus, Isaret, Fitil, Isik, Sahne, Tepsi, Sekme, Ilk, Klasor, Maskot, Haber, Zil, Dil, Pil, Klavye, Masaustu, Kalan }
+pub enum K { Boyut, Simge, Genislik, Alt, Kose, Buyume, Tema, Hal, Bek, Claude, Codex, Ses, Tarih, Acilis, WinCubugu, Ekranlar, Tus, Isaret, Fitil, Isik, Sahne, Tepsi, Sekme, Ilk, Klasor, Maskot, Haber, Zil, Dil, Pil, Klavye, Masaustu, HaberGpt, Kalan }
 const SAY: usize = K::Kalan as usize + 1;
 /// Öbür ekranların çubuğuna da işleyen ayarlar
-pub const ORTAK: [K; 31] = [K::Masaustu, K::Pil, K::Klavye, K::Dil, K::Boyut, K::Simge, K::Genislik, K::Alt, K::Kose, K::Buyume, K::Tema, K::Hal, K::Bek, K::Claude, K::Codex, K::Ses, K::Tarih, K::WinCubugu, K::Ekranlar, K::Tus, K::Isaret, K::Fitil, K::Isik, K::Sahne, K::Tepsi, K::Sekme, K::Klasor, K::Maskot, K::Haber, K::Zil, K::Kalan];
+pub const ORTAK: [K; 32] = [K::Masaustu, K::Pil, K::Klavye, K::Dil, K::Boyut, K::Simge, K::Genislik, K::Alt, K::Kose, K::Buyume, K::Tema, K::Hal, K::Bek, K::Claude, K::Codex, K::Ses, K::Tarih, K::WinCubugu, K::Ekranlar, K::Tus, K::Isaret, K::Fitil, K::Isik, K::Sahne, K::Tepsi, K::Sekme, K::Klasor, K::Maskot, K::Haber, K::HaberGpt, K::Zil, K::Kalan];
 
 enum Satir {
     Kay(K, &'static str, i32, i32, i32),
@@ -55,8 +55,8 @@ const SAYFALAR: &[(&str, &str, &[Satir])] = &[
         Satir::Haller(K::Hal, "Çubuğun duruşu", [(2, "Hep boydan boya"), (0, "Gerekince uzar"), (1, "Aşağı iner")]),
         Satir::Sec(K::Buyume, "Simge büyümesi", &["Kapalı", "Hafif", "Belirgin"]),
         Satir::Sec(K::Bek, "Kenarda bekleme", &["Kısa", "Normal", "Uzun"]),
-        Satir::Anahtar(K::Masaustu, "Masaüstü köşesi", "Çubuğun en sağına tıklayınca pencereler iner"),
         Satir::Anahtar(K::Haber, "Claude haber versin", "İşini bitirince ya da senden cevap beklerken"),
+        Satir::Anahtar(K::HaberGpt, "ChatGPT haber versin", "Codex işini bitirince ya da senden cevap beklerken"),
     ]),
     ("Maskot", "\u{E945}", &[
         Satir::Maskotlar(K::Maskot),
@@ -78,6 +78,7 @@ const SAYFALAR: &[(&str, &str, &[Satir])] = &[
         Satir::Anahtar(K::Kalan, "Kaldığın yeri sor", "Bilgisayar açılınca, son açık uygulamaları geri getireyim mi der"),
         Satir::Anahtar(K::Klasor, "Klasörleri Pervaz'a uydur", "Başlık temanın rengini alır, tuşlar kırmızı, sarı, yeşil olur"),
         Satir::Anahtar(K::Sekme, "Alt+Tab'ı Pervaz göstersin", "Oyunda ve tam ekranda Windows'unki açılır"),
+        Satir::Anahtar(K::Masaustu, "Masaüstü köşesi", "Çubuğun en sağına tıklayınca pencereler iner"),
     ]),
     ("Dil", "\u{F2B7}", &[Satir::Diller(K::Dil)]),
     ("Sistem", "\u{E770}", &[

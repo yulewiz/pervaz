@@ -3,7 +3,18 @@ import AppKit
 import QuartzCore
 
 enum Kuyruk { case sol, sag, alt }
-func sozu(_ n: Ne) -> String { switch n { case .bitti: dil("Claude bitirdi"); case .cevap: dil("Claude cevap bekliyor"); case .izin: dil("Claude izin bekliyor") } }
+func sozu(_ h: Haber) -> String {
+    switch (Kim(h.no), h.ne) {
+    case (.claude, .bitti): dil("Claude bitirdi")
+    case (.claude, .cevap): dil("Claude cevap bekliyor")
+    case (.claude, .izin): dil("Claude izin bekliyor")
+    case (.claude, .cagiriyor): dil("Claude seni çağırıyor")
+    case (.codex, .bitti): dil("ChatGPT bitirdi")
+    // Codex izin istediğini yazmaz
+    case (.codex, .cevap), (.codex, .izin): dil("ChatGPT cevap bekliyor")
+    case (.codex, .cagiriyor): dil("ChatGPT seni çağırıyor")
+    }
+}
 
 /// Balonun çizilmiş hali. `ic`: gölgesi ve kuyruğu dışında kalan gövdesi
 struct BalonResmi {
@@ -14,7 +25,7 @@ struct BalonResmi {
         (self.h, self.koyu) = (h, koyu)
         let p = NSMutableParagraphStyle(); p.lineBreakMode = .byTruncatingTail
         let r = koyu ? NSColor.white : .black
-        ust = NSAttributedString(string: sozu(h.ne), attributes: [.font: NSFont.systemFont(ofSize: 13, weight: .semibold), .foregroundColor: r.withAlphaComponent(koyu ? 0.96 : 0.88), .paragraphStyle: p])
+        ust = NSAttributedString(string: sozu(h), attributes: [.font: NSFont.systemFont(ofSize: 13, weight: .semibold), .foregroundColor: r.withAlphaComponent(koyu ? 0.96 : 0.88), .paragraphStyle: p])
         alt = h.ad.isEmpty ? nil : NSAttributedString(string: h.ad, attributes: [.font: NSFont.systemFont(ofSize: 11.5), .foregroundColor: r.withAlphaComponent(koyu ? 0.62 : 0.58), .paragraphStyle: p])
         let en = max(ust.size().width, min(alt?.size().width ?? 0, 230)).rounded(.up) + 1
         ic = CGSize(width: en + 26, height: alt == nil ? 30 : 45)

@@ -15,6 +15,7 @@ Kaydedilemedi = No se pudo guardar
 Şimdikiyle değişsin mi? = ¿Reemplazar por la actual?
 Değiştir = Reemplazar
 Claude bitirdi = Claude terminó
+ChatGPT bitirdi = ChatGPT terminó
 İşlem tamamlanamadı = Algo salió mal
 Dock simgelerini tam bulsun = Localizar íconos del Dock
 Claude Code bulunamadı = No se encontró Claude Code

@@ -13,7 +13,7 @@ A dark taskbar for Windows 11, written in Rust. A small candle with its head on 
 - **Alt+Tab:** live windows together with your browser tabs. Start typing to filter the windows, press a number to jump, press Delete to close. The down arrow takes you into a browser's tabs.
 - **Panels:** clock and calendar, sound, Wi-Fi, Bluetooth, screen brightness, battery, notifications. Scroll over an app's icon to change only that app's volume.
 - **Claude and Codex limits:** what is left shows on the bar.
-- **Messenger:** when the Claude desktop app finishes a job or needs an answer, the mascot runs to its icon and tells you.
+- **Messenger:** when the Claude desktop app, or Codex in the ChatGPT desktop app, finishes a job or needs an answer, the mascot runs to its icon and tells you. Each has its own switch.
 - **Themes:** seven plain colors and four moving sceneries (Coast, Sakura, Storm, Last Train).
 - **Folder windows:** the title bar takes the theme color, with round yellow, green and red buttons.
 - **Mascots:** Fitil, Pervane, Tüplü, Pati, Filiz, Pof and Manta. They know which app they are standing on and act accordingly. Turn them off and their motion is never loaded into memory.
@@ -39,7 +39,7 @@ The Windows taskbar stays visible at first. To hide it, right-click the Pervaz S
 
 ### Mac (macOS 13 or later)
 
-On the Mac there is only **Fitil**, a menu bar app with the mascots, the Claude and Codex limits and the Claude messenger. It does not replace the Dock.
+On the Mac there is only **Fitil**, a menu bar app with the mascots, the Claude and Codex limits and the Claude and Codex messenger. It does not replace the Dock.
 
 1. Download **Fitil-Mac.dmg** from [Releases](../../releases), open it and drag **Fitil** to **Applications**.
 2. Open Fitil from Applications. It is not notarized by Apple, so macOS may block it. If you are sure the file came from this repository, close the warning, go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway** next to Fitil.
@@ -56,7 +56,7 @@ Pervaz has no server, asks for no account and collects nothing.
 
 - **Kept on your computer:** your settings, pins and window layouts, which apps were open last and where (for picking up where you left off), when you last looked at the notifications and the last known Claude limit. On Windows these are text files next to the program, on the Mac they are in the app's preferences.
 - **Shown but not kept:** recent files and notifications come from Windows' own lists. Browser tab titles are read only when you use Alt+Tab. None of this is written to disk.
-- **Claude and Codex:** the Codex limit and the Claude messages are read from the session records on your computer. The name of the session appears in the mascot's bubble.
+- **Claude and Codex:** the Codex limit and the messages are read from the session records on your computer. For Codex the program looks for the lines that say a job started, finished, stopped or asked something, and does not keep or show what is said in the chat. The name of the session appears in the mascot's bubble.
 - **What goes to the internet:** only the Claude limit. It is on by default and asks the installed Claude Code `/usage` now and then.
 
 The limits, the messenger and picking up where you left off can each be turned off in settings.

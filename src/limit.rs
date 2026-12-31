@@ -26,7 +26,7 @@ fn sayi(s: &str, ad: &str) -> Option<f64> {
 }
 
 /// "2026-12-26T23:53:07.788Z" → 1970'ten beri saniye
-fn an(s: &str) -> Option<i64> {
+pub fn an(s: &str) -> Option<i64> {
     let n = |a: usize, b: usize| s.get(a..b)?.parse::<i64>().ok();
     let (y, a, g) = (n(0, 4)?, n(5, 7)?, n(8, 10)?);
     // mart başlangıçlı yılda artık gün en sona düşer

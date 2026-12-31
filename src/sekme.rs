@@ -337,11 +337,14 @@ impl Sekme {
             o.SetDuration(sure(90))?;
             self.kok.StartAnimation(&HSTRING::from("Opacity"), &o)?;
         }
+        crate::panel::kucukse_ac(self.ust);
         unsafe { SetWindowPos(self.ust, Some(HWND_TOPMOST), r.left, r.top, gw as i32, gh as i32, SWP_NOACTIVATE | SWP_SHOWWINDOW)?; }
         (self.son, self.akar) = (std::time::Instant::now(), true);
         Ok(())
     }
     pub fn acik(&self) -> bool { self.p.acik }
+    /// Alt basılıyken simge durumuna indirildi mi
+    pub fn kucuk(&self) -> bool { unsafe { IsIconic(self.p.h).as_bool() || IsIconic(self.ust).as_bool() } }
     pub fn sakla(&mut self) {
         unsafe { let _ = ShowWindow(self.ust, SW_HIDE); }
         self.p.sakla();

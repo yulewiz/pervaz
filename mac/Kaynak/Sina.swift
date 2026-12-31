@@ -22,7 +22,7 @@ final class Deneme {
         guard ProcessInfo.processInfo.environment["FITIL_TIK"].flatMap(Int.init) == balonNo else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
             w.sendEvent(NSEvent.mouseEvent(with: .leftMouseDown, location: CGPoint(x: yer.midX, y: yer.midY), modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: w.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { print("claude onde", NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.anthropic.claudefordesktop") }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2) { let b = NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? ""; print("onde", Kim.allCases.filter { $0.paketler.contains(b) }) }
         }
     }
     /// Paneli açar, göründüğü gibi resme döker, kapatır; odak öncekine döndü mü bakar
@@ -112,6 +112,7 @@ func sina(_ a: [String], _ d: Dosya, _ b: Boyaci) {
             let o = (sol: d.0, en: d.1, boy: d.2); e("dock \(n) yer", abs(d.1 / (dk(1, o) - dk(0, o)) - CGFloat(n) - 1.188) < 0.01)
         }
         ajanSina(e)
+        codexSina(e)
         e("codex bos", bos.map { Int($0.an ?? 0) == 1_798_329_187 && cozCodex($0.satir, 100)?[0].kalan == 44 } == true && sonLimit(Data("bozuk".utf8)) == nil)
         for g in Gosteri.allCases { for (k, _) in g.klipler(1) { e("klip \(g) \(k)", d.klipler[k] != nil) } }
         // her gösteri baştan sona oynar, evinde ve sakin biter; yerler atlamaz
@@ -172,7 +173,7 @@ func sina(_ a: [String], _ d: Dosya, _ b: Boyaci) {
         for (j, koyu) in [true, false].enumerated() {
             c.setFillColor(koyu ? CGColor(srgbRed: 0.16, green: 0.18, blue: 0.24, alpha: 1) : CGColor(srgbRed: 0.80, green: 0.84, blue: 0.90, alpha: 1)); c.fill([CGRect(x: 0, y: 230 * j, width: 1500, height: 230)])
             var x = 10.0
-            for (ne, ad, k) in l { let r = BalonResmi(Haber(no: 1, ne: ne, ad: ad), koyu: koyu), g = r.ciz(k, 2)!; c.draw(g, in: CGRect(x: x, y: Double(230 * j + 30), width: Double(g.width), height: Double(g.height))); x += Double(g.width) - 20 }
+            for (i, (ne, ad, k)) in l.enumerated() { let r = BalonResmi(Haber(no: (i + j) % 2 == 0 ? 1 : -1, ne: ne, ad: ad), koyu: koyu), g = r.ciz(k, 2)!; c.draw(g, in: CGRect(x: x, y: Double(230 * j + 30), width: Double(g.width), height: Double(g.height))); x += Double(g.width) - 20 }
         }
         yaz(c.makeImage()!, a[2])
     case "--menu":
@@ -244,4 +245,53 @@ private func ajanSina(_ e: (String, Bool) -> Void) {
     _ = b(.bekliyor, 450_000, 452_000); d("kapandi", b(nil, 0, 453_000), g, false)
     _ = b(.bekliyor, 500_000, 502_000); d("yeni soru", b(.bekliyor, 510_000, 512_000), h(.cevap), false); _ = b(.calisiyor, 520_000, 520_000)
     d("okunamadi", b(nil, 0, 521_000, yasar: true), [], false); d("sonra bitti", b(.bos, 530_000, 533_000), h(.bitti), false)
+}
+
+/// Codex'in kaydı nasıl okunuyor, ne zaman haber veriyor. Geçici klasörde, gerçeğine dokunmadan.
+private func codexSina(_ e: (String, Bool) -> Void) {
+    let A = "01a2c71a-fdbb-7db2-a5ca-b4ea1cec0088", no = CodexIsleri.numara(A), sifir = 1_798_624_800_000
+    func s(_ an: String, _ tur: String, _ p: String) -> String { "{\"timestamp\":\"2026-12-30T10:00:\(an)Z\",\"ordinal\":7,\"type\":\"\(tur)\",\"payload\":\(p)}\n" }
+    func o(_ an: String, _ ad: String, _ ek: String = "") -> String { s(an, "event_msg", "{\"type\":\"\(ad)\"\(ek)}") }
+    func soru(_ an: String, _ ad: String = "request_user_input_async") -> String { s(an, "response_item", "{\"type\":\"function_call\",\"name\":\"\(ad)\",\"arguments\":\"{}\",\"call_id\":\"c1\"}") }
+    func cevap(_ an: String, _ bas: String = "") -> String { s(an, "response_item", "{\"type\":\"message\",\"role\":\"user\",\"content\":[{\"type\":\"input_text\",\"text\":\"\(bas)<send_user_message_question_reply>evet\"}]}") }
+    func c(_ t: String, _ sn: Double, _ k: Kayit) -> Bool { cozKayit(Data(t.utf8)).map { $0.an == sifir + Int(sn * 1000) && $0.ne == k } ?? false }
+    e("kayit", c(o("01.250", "task_started"), 1.25, .basladi) && c(o("02.000", "task_complete", ",\"error\":null"), 2, .bitti) && c(o("02.000", "task_complete", ",\"error\":{\"message\":\"x\"}"), 2, .hata) && c(o("02.000", "turn_aborted"), 2, .durdu))
+    e("kayit soru", c(soru("03.000"), 3, .soru(nil)) && c(soru("03.000", "request_user_input"), 3, .soru("c1")) && c(cevap("04.000"), 4, .cevap))
+    e("kayit degil", [cevap("04.000", "bak: "), o("05.000", "item_completed", ",\"item\":{\"type\":\"task_complete\"}"), "", "{", "null", "{\"type\":\"event_msg\",\"payload\":{\"type\":\"task_sta"].allSatisfy { cozKayit(Data($0.utf8)) == nil })
+    e("numara", no < 0 && Kim(no) == .codex && Kim(getpid()) == .claude)
+    let fm = FileManager.default, kok = NSTemporaryDirectory() + "fitil-codex-\(getpid())", gun = kok + "/sessions/2026/12/30", kilit = kok + "/thread-writer-locks"
+    defer { try? fm.removeItem(atPath: kok) }
+    for y in [gun, kilit] { try? fm.createDirectory(atPath: y, withIntermediateDirectories: true) }
+    try? "{\"id\":\"\(A)\",\"thread_name\":\"eski\"}\n{\"id\":\"\(A)\",\"thread_name\":\"\\u00d6rnek  i\\u015f\"}\n".write(toFile: kok + "/session_index.jsonl", atomically: true, encoding: .utf8)
+    func dosya(_ k: String) -> String { gun + "/rollout-2026-12-30T10-00-00-\(k).jsonl" }
+    func ac(_ k: String, _ kim: String, _ kaynak: String) { fm.createFile(atPath: "\(kilit)/\(k).lock", contents: nil); fm.createFile(atPath: dosya(k), contents: Data(s("00.000", "session_meta", "{\"id\":\"\(k)\",\"originator\":\"\(kim)\",\"source\":\(kaynak)}").utf8)) }
+    func ekle(_ k: String, _ t: String) { guard let f = FileHandle(forWritingAtPath: dosya(k)) else { return }; _ = try? f.seekToEnd(); f.write(Data(t.utf8)); try? f.close() }
+    var i = CodexIsleri(kok)
+    func b(_ sn: Int) -> ([Olan], Double) { i.bak(sifir + sn * 1000) }
+    func h(_ n: Ne) -> [Olan] { [.haber(Haber(no: no, ne: n, ad: "Örnek iş"))] }
+    func d(_ ad: String, _ x: ([Olan], Double), _ l: [Olan], _ ara: Double) { e("codex " + ad, x.0 == l && x.1 == ara) }
+    d("bos", b(0), [], 30)
+    fm.createFile(atPath: "\(kilit)/\(A).lock", contents: nil); d("kaydi yok", b(0), [], 1)
+    ac(A, "Codex Desktop", "\"vscode\""); ekle(A, o("01.000", "task_started")); d("basladi", b(1), [], 1)
+    let y = soru("05.000"); ekle(A, String(y.prefix(60))); d("yarim satir", b(8), [], 1); ekle(A, String(y.dropFirst(60))); d("soru", b(9), h(.cevap), 1)
+    ekle(A, cevap("20.000")); d("cevap", b(20), [.gecti(no)], 1)
+    ekle(A, o("30.000", "task_complete")); d("bekler", b(31), [], 0.5); d("bitti", b(33), h(.bitti), 3); d("bir kez", b(40), [], 3)
+    ekle(A, o("41.000", "task_started") + soru("42.000")); d("ikinci soru", b(44), [.gecti(no)] + h(.cevap), 1); ekle(A, o("50.000", "task_complete")); d("sorulu bitti", b(53), h(.bitti), 3)
+    ekle(A, o("54.000", "task_started")); _ = b(54); ekle(A, o("58.000", "turn_aborted")); d("durduruldu", b(62), [], 3)
+    ekle(A, o("20.000", "task_started") + o("26.000", "task_complete")); d("arada biten", b(27), [.gecti(no)], 0.5); d("arada biten soylenir", b(29), h(.bitti), 3)
+    ekle(A, o("30.000", "task_started") + o("36.000", "task_complete")); _ = b(37); ekle(A, o("37.000", "task_started") + o("38.000", "turn_aborted")); d("hemen durdurulan", b(38), [], 3); d("hemen durdurulan susar", b(45), [], 3)
+    ekle(A, o("55.000", "task_started")); _ = b(63); ekle(A, o("59.000", "task_complete", ",\"error\":{}")); d("yarida kaldi", b(64), h(.cagiriyor), 3)
+    for (n, (kim, kaynak)) in [("codex_exec", "\"exec\""), ("Claude Code", "\"vscode\""), ("Codex Desktop", "{\"subagent\":{}}")].enumerated() { let k = A.dropLast() + "\(n + 1)"; ac(String(k), kim, kaynak); ekle(String(k), o("10.000", "task_started")) }
+    e("codex sayilmayan", b(65).0 == [] && i.l.count == 1 && i.degil.count == 3)
+    let C = A.dropLast() + "4", cn = CodexIsleri.numara(String(C)); var y2 = CodexIsleri(kok)
+    ac(String(C), "Codex Desktop", "\"vscode\""); ekle(String(C), o("10.000", "task_started") + soru("11.000"))
+    e("codex ilk bakista soru", y2.bak(sifir + 14_000).0 == [.haber(Haber(no: cn, ne: .cevap, ad: ""))])
+    ekle(String(C), o("40.000", "task_complete")); e("codex sonra biten", y2.bak(sifir + 44_000).0 == [.haber(Haber(no: cn, ne: .bitti, ad: ""))]); try? fm.removeItem(atPath: "\(kilit)/\(C).lock")
+    ekle(A, o("56.000", "task_started")); _ = b(66); ekle(A, o("59.900", "task_complete")); try? fm.removeItem(atPath: kilit)
+    e("codex kapaninca", b(61).0 == [] && b(63).0 == h(.bitti) && b(70).0 == [] && i.l.isEmpty && i.degil.isEmpty)
+    fm.createFile(atPath: dosya(A), contents: Data((o("00.000", "task_started") + soru("01.000") + String(repeating: "x", count: 900_000)).utf8))
+    e("codex eski soru", CodexIsi(dosya(A), sifir + 5_000)?.hal == .bekliyor && CodexIsi(dosya(A), sifir + 5_000 + CodexIsi.eskiSoru)?.hal == .calisiyor)
+    fm.createFile(atPath: dosya(A), contents: Data((o("00.000", "task_started") + String(repeating: "x", count: 600_000) + "\n" + soru("01.000", "request_user_input")).utf8))
+    var u = CodexIsi(dosya(A), sifir + 5_000); ekle(A, cevap("02.000")); u?.oku(sifir + 6_000)
+    e("codex uzun is", u?.hal == .bekliyor && u?.gecis.map(\.an) == [0, sifir + 1_000])
 }

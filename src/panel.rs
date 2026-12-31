@@ -17,6 +17,12 @@ pub fn pencere_ac(sinif: PCWSTR, islev: WNDPROC, ex: WINDOW_EX_STYLE) -> Result<
         CreateWindowExW(ex | WS_EX_TOOLWINDOW | WS_EX_TOPMOST, sinif, w!("Pervaz"), WS_POPUP, 0, 0, 10, 10, None, None, Some(ins.into()), None)
     }
 }
+/// Simge durumuna indirilmiş pencere ne görünür ne de yeni yerini alır; yerleştirmeden önce geri çıkarılır.
+pub fn kucukse_ac(h: HWND) -> bool {
+    let k = unsafe { IsIconic(h) }.as_bool();
+    if k { unsafe { let _ = ShowWindow(h, SW_SHOWNOACTIVATE); } }
+    k
+}
 
 pub struct Panel { pub h: HWND, _hedef: DesktopWindowTarget, ic: ContainerVisual, cam: Cam, resim: SpriteVisual, tuval: Option<Tuval>, pub s: f32, /** sağdan sola yazılan dilde içindekiler karşı yana geçer */ pub ayna: bool, dpi: f32, pay: f32, kose: f32, pub acik: bool, /* büyümeden, çabucak belirir */ pub sade: bool, acildi: std::time::Instant }
 /// Ölçek değişince paneller baştan kurulur, eskisinin penceresi ekranda kalmasın.
@@ -87,6 +93,7 @@ impl Panel {
         olay::kimildadi();
         unsafe {
             let _ = KillTimer(Some(self.h), 9);
+            kucukse_ac(self.h);
             SetWindowPos(self.h, Some(HWND_TOPMOST), sol - p as i32, alt - boy as i32 - p as i32, (en + 2.0 * p) as i32, (boy + 2.0 * p) as i32, SWP_NOACTIVATE)?;
             if yeni {
                 self.ic.SetCenterPoint(v3((orta - sol) as f32 + p, p + boy))?;

@@ -6,7 +6,7 @@ enum Gosteri: String, CaseIterable {
     case yanma, koz, otur, ritim, sevin, trambolin, kutuk, bak, yapisti, garson, bumerang, semsiye
     /// Dock'un üstünde boydan boya gezinti
     case tur
-    /// Claude'un haberi: işi bitti ya da seni bekliyor
+    /// Claude'un ya da ChatGPT'nin haberi: işi bitti ya da seni bekliyor
     case mujde, cagir
     case klasor, sohbet, muzik, kol, sekme, ampul, ozcekim, kod, misir, kalem, toplanti, tamirci, ressam, okur, hesap, sikistir, yonetmen, koruma
     static let kucukler: [Gosteri] = [.selam, .etraf, .gez, .hapsir, .inat, .nobet]

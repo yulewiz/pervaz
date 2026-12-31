@@ -4,8 +4,17 @@ import Foundation
 import CoreServices
 
 enum Hal { case calisiyor, bekliyor, bos }
-struct Oturum: Equatable { var no: Int32, ad: String, hal: Hal, izin: Bool, an: Int }
-enum Ne { case bitti, cevap, izin }
+/// Boşa nasıl düştü; Claude bunu yazmaz
+enum Son { case bitti, /** yarıda kaldı */ hata, /** kullanıcı durdurdu */ durdu }
+struct Oturum: Equatable { var no: Int32, ad: String, hal: Hal, izin: Bool, an: Int, son: Son? = nil }
+/// Haberi veren. Codex'in işlerinin numarası eksidir, Claude oturumlarınınki artı.
+enum Kim: CaseIterable {
+    case claude, codex
+    init(_ no: Int32) { self = no < 0 ? .codex : .claude }
+    var paketler: [String] { self == .claude ? ["com.anthropic.claudefordesktop"] : ["com.openai.codex", "com.openai.chat"] }
+}
+protocol Izler: AnyObject { func dur() }
+enum Ne { case bitti, cevap, izin, /** neden çağırdığı belli değil */ cagiriyor }
 struct Haber: Equatable { var no: Int32, ne: Ne, ad: String }
 enum Olan: Equatable { case haber(Haber), /** yeniden çalışmaya başladı ya da kapandı: haberi eskidi */ gecti(Int32) }
 
@@ -26,6 +35,25 @@ struct Takip {
     static let bittiBekle = 2_500, izinBekle = 1_500
     private struct Durum { var hal: Hal, bas: Int?, an: Int, soylendi: Bool }
     private var l: [Int32: Durum] = [:]
+    /// Oturumun yeni hâlini işler, söylenecek yeni bir şey varsa bir sonraki `bak` söyler
+    mutating func gec(_ o: Oturum, _ olan: inout [Olan]) {
+        // ilk görüldüğünde boşta olan oturumun söyleyeceği bir şey yoktur
+        var d = l[o.no] ?? Durum(hal: o.hal, bas: o.hal == .calisiyor ? o.an : nil, an: o.an, soylendi: o.hal != .bekliyor)
+        defer { l[o.no] = d }
+        // cevap verilip hemen yeni bir şey sorulduysa bu yeni bir haberdir
+        if d.hal == .bekliyor, o.hal == .bekliyor, d.an != o.an { (d.an, d.soylendi) = (o.an, false) }
+        if d.hal == o.hal { return }
+        if o.hal == .calisiyor {
+            // cevap verilince ya da hemen ardından süren iş aynı iştir
+            if d.hal == .bos && (d.soylendi || o.an - d.an > Self.bittiBekle) || d.bas == nil { d.bas = o.an }
+            if d.soylendi { olan.append(.gecti(o.no)) }
+        }
+        // beklerken boşa düştüyse kullanıcı kendisi durdurmuştur
+        let durdu = o.hal == .bos && (o.son.map { $0 == .durdu } ?? (d.hal == .bekliyor))
+        if durdu && d.soylendi { olan.append(.gecti(o.no)) }
+        let kisa = o.hal == .bos && (d.bas.map { o.an - $0 < Self.enAz } ?? true)
+        (d.hal, d.an, d.soylendi) = (o.hal, o.an, durdu || kisa)
+    }
     /// Yeni duruma göre söylenecekler ve söylenmek için süresi dolmayı bekleyen var mı?
     mutating func bak(_ o: [Oturum], _ simdi: Int, yasar: (Int32) -> Bool = yasiyor) -> ([Olan], Bool) {
         var olan: [Olan] = [], bekleyen = false
@@ -35,36 +63,21 @@ struct Takip {
             l[no] = nil
         }
         for o in o {
-            // ilk görüldüğünde boşta olan oturumun söyleyeceği bir şey yoktur
-            var d = l[o.no] ?? Durum(hal: o.hal, bas: o.hal == .calisiyor ? o.an : nil, an: o.an, soylendi: o.hal != .bekliyor)
-            defer { l[o.no] = d }
-            // cevap verilip hemen yeni bir şey sorulduysa bu yeni bir haberdir
-            if d.hal == .bekliyor, o.hal == .bekliyor, d.an != o.an { (d.an, d.soylendi) = (o.an, false) }
-            if d.hal != o.hal {
-                if o.hal == .calisiyor {
-                    // cevap verilince ya da hemen ardından süren iş aynı iştir
-                    if d.hal == .bos && (d.soylendi || o.an - d.an > Self.bittiBekle) || d.bas == nil { d.bas = o.an }
-                    if d.soylendi { olan.append(.gecti(o.no)) }
-                }
-                // beklerken boşa düştüyse kullanıcı kendisi durdurmuştur
-                let durdu = d.hal == .bekliyor && o.hal == .bos
-                if durdu && d.soylendi { olan.append(.gecti(o.no)) }
-                let kisa = o.hal == .bos && (d.bas.map { o.an - $0 < Self.enAz } ?? true)
-                (d.hal, d.an, d.soylendi) = (o.hal, o.an, durdu || kisa)
-            }
+            gec(o, &olan)
+            guard let d = l[o.no] else { continue }
             if d.soylendi || d.hal == .calisiyor { continue }
             if simdi - d.an < (d.hal == .bekliyor ? Self.izinBekle : Self.bittiBekle) { bekleyen = true; continue }
-            d.soylendi = true
-            olan.append(.haber(Haber(no: o.no, ne: d.hal == .bos ? .bitti : o.izin ? .izin : .cevap, ad: o.ad)))
+            l[o.no]!.soylendi = true
+            olan.append(.haber(Haber(no: o.no, ne: d.hal == .bos ? (o.son == .hata ? .cagiriyor : .bitti) : o.izin ? .izin : .cevap, ad: o.ad)))
         }
         return (olan, bekleyen)
     }
 }
 
 /// Durum dosyaları değiştikçe haber verir. Değişiklik yokken uyur, işlemci harcamaz.
-final class Izleyici {
+final class Izleyici: Izler {
     private let yol: String, ver: ([Olan]) -> Void, sira = DispatchQueue(label: "fitil.ajan", qos: .utility)
-    private var akis: FSEventStreamRef?, takip = Takip(), yarimlar = 0, sonraki: DispatchWorkItem?, bitti = false
+    private var akis: FSEventStreamRef?, takip = Takip(), yarimlar = 0, sonraki: DispatchWorkItem?, bitti = false, /** yalnız ana yolda: kapandıktan sonra yoldaki haber verilmez */ kapali = false
     init(_ yol: String, _ ver: @escaping ([Olan]) -> Void) {
         (self.yol, self.ver) = (yol, ver)
         var c = FSEventStreamContext(version: 0, info: Unmanaged.passUnretained(self).toOpaque(), retain: nil, release: nil, copyDescription: nil)
@@ -75,6 +88,7 @@ final class Izleyici {
         sira.async { [weak self] in self?.bak() }
     }
     func dur() {
+        kapali = true
         sira.sync { bitti = true; sonraki?.cancel(); if let a = akis { FSEventStreamStop(a); FSEventStreamInvalidate(a); FSEventStreamRelease(a); akis = nil } }
     }
     private func bak() {
@@ -90,7 +104,7 @@ final class Izleyici {
         }
         yarimlar = yarim ? yarimlar + 1 : 0
         let (o, bekleyen) = takip.bak(l, Int(Date().timeIntervalSince1970 * 1000))
-        if !o.isEmpty { DispatchQueue.main.async { [ver] in ver(o) } }
+        if !o.isEmpty { DispatchQueue.main.async { [weak self] in if let self, !self.kapali { self.ver(o) } } }
         let s = DispatchWorkItem { [weak self] in self?.bak() }; sonraki = s
         sira.asyncAfter(deadline: .now() + (yarim && yarimlar < 12 ? 0.3 : bekleyen ? 0.5 : 30), execute: s)
     }

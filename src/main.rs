@@ -6,6 +6,7 @@ mod baslat;
 mod bildirim;
 mod bluetooth;
 mod cizim;
+mod codex;
 mod com;
 mod cubuk;
 mod dil;

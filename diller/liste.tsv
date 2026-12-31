@@ -41,6 +41,7 @@ Gerekince uzar	Grows when needed	13.5	600	136
 Aşağı iner	Slides away	13.5	600	136
 # Settings: name of a switch.
 Claude haber versin	Claude notifications	14	400	346
+ChatGPT haber versin	ChatGPT notifications	14	400	346
 Kenarda dolaşan ışık	Light along the edge	14	400	346
 Claude limiti	Claude limit	14	400	346
 Codex limiti	Codex limit	14	400	346
@@ -60,6 +61,7 @@ Windows tuşu Pervaz'ın Başlat'ını açsın	Windows key opens Pervaz Start	14
 Windows'unki	Same as Windows	14	400	346
 # Settings: grey note under a switch.
 İşini bitirince ya da senden cevap beklerken	When it finishes or is waiting for your answer	12.5	400	346
+Codex işini bitirince ya da senden cevap beklerken	When Codex finishes or is waiting for your answer	12.5	400	346
 Aşağı inen çubuk açıkken arada bir geçer	Passes now and then while a sliding bar is out	12.5	400	346
 Arka planda duran uygulamalar okun içinde	Background apps live behind the arrow	12.5	400	346
 Kapalıyken saat tek başına durur	When off, the clock stands alone	12.5	400	346
@@ -221,9 +223,12 @@ Geri aç	Reopen	13	600	94
 Hayır	No	13	600	94
 # Mascot speech bubble. Claude (an AI helper) is done / is waiting for an answer / for a permission / is calling you.
 Claude bitirdi	Claude is done	13	600	230
+ChatGPT bitirdi	ChatGPT is done	13	600	230
 Claude cevap bekliyor	Claude needs an answer	13	600	230
+ChatGPT cevap bekliyor	ChatGPT needs an answer	13	600	230
 Claude izin bekliyor	Claude needs permission	13	600	230
 Claude seni çağırıyor	Claude is calling you	13	600	230
+ChatGPT seni çağırıyor	ChatGPT is calling you	13	600	230
 # Alt+Tab window switcher. {0} browser tabs; Display {0}.
 {0} sekme	{0} tab|{0} tabs	11	600	110
 {0}. ekran	Display {0}	11	600	76

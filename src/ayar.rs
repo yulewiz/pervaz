@@ -32,6 +32,8 @@ pub struct Ayar {
     pub bek: i32,
     /// Claude işini bitirince ya da cevap bekleyince haber verilir
     pub haber: bool,
+    /// ChatGPT'deki Codex'in haberleri
+    pub haber_gpt: bool,
     /// Bilgisayar açılınca son açık uygulamalar sorulur
     pub kalan: bool,
     pub claude: bool, pub codex: bool, pub ses: bool, pub tarih: bool, /** saatin yanındaki bildirim zili */ pub zil: bool, pub pil: bool, /** birden çok klavye dili varken hangisinin açık olduğu */ pub klavye: bool, /** en sağdaki ince alan pencereleri indirir */ pub masaustu_kosesi: bool, pub tepsi: bool, pub sekme: bool,
@@ -54,7 +56,7 @@ fn yol() -> Option<std::path::PathBuf> { std::env::current_exe().ok().map(|e| e.
 
 impl Ayar {
     fn ilk() -> Self {
-        Self { boyut: 100, simge: 100, gizle: false, baslat: vec![], genislik: 0, alt: 8, kose: 75, buyume: 2, tema: 0, dil: 0, isaret: 0, hal: 0, bek: 1, fitil: 1, maskot: 0, isik: true, sahne: 1, ekranlar: true, tus: true, haber: true, kalan: true, claude: true, codex: true, ses: true, tarih: true, zil: true, pil: true, klavye: true, masaustu_kosesi: true, tepsi: true, sekme: true, klasor: true, tepsi_sabit: vec![], acilis: false }
+        Self { boyut: 100, simge: 100, gizle: false, baslat: vec![], genislik: 0, alt: 8, kose: 75, buyume: 2, tema: 0, dil: 0, isaret: 0, hal: 0, bek: 1, fitil: 1, maskot: 0, isik: true, sahne: 1, ekranlar: true, tus: true, haber: true, haber_gpt: true, kalan: true, claude: true, codex: true, ses: true, tarih: true, zil: true, pil: true, klavye: true, masaustu_kosesi: true, tepsi: true, sekme: true, klasor: true, tepsi_sabit: vec![], acilis: false }
     }
     pub fn oku() -> Self {
         let mut a = yol().and_then(|y| std::fs::read_to_string(y).ok()).map_or_else(Self::ilk, |t| Self::coz(&t));
@@ -88,6 +90,7 @@ impl Ayar {
                 "windows_tusu" => a.tus = d != "kapali",
                 "kaldigin_yer" => a.kalan = d != "kapali",
                 "claude_haberi" => a.haber = d != "kapali",
+                "chatgpt_haberi" => a.haber_gpt = d != "kapali",
                 "claude_limiti" => a.claude = d != "kapali",
                 "codex_limiti" => a.codex = d != "kapali",
                 "ses" => a.ses = d != "kapali",
@@ -115,7 +118,7 @@ impl Ayar {
         t += &format!("isaret={}\r\nekranlar={}\r\nwindows_tusu={}\r\n", ISARETLER[self.isaret as usize], if self.ekranlar { "hepsi" } else { "ana" }, ac(self.tus));
         t += &format!("claude_limiti={}\r\ncodex_limiti={}\r\nses={}\r\ntarih={}\r\nbildirim_zili={}\r\npil={}\r\nklavye_dili={}\r\nmasaustu_kosesi={}\r\n", ac(self.claude), ac(self.codex), ac(self.ses), ac(self.tarih), ac(self.zil), ac(self.pil), ac(self.klavye), ac(self.masaustu_kosesi));
         t += &format!("simge={}\r\nfitil={}\r\nmaskot={}\r\nisik={}\r\nmanzara={}\r\nsimge_tepsisi={}\r\nalt_tab={}\r\n", self.simge, FITILLER[self.fitil.clamp(0, 2) as usize], MASKOTLAR[self.maskot as usize].0, ac(self.isik), HAREKETLER[self.sahne.clamp(0, 2) as usize], ac(self.tepsi), ac(self.sekme));
-        t += &format!("klasorler={}\r\nclaude_haberi={}\r\ndil={}\r\n", ac(self.klasor), ac(self.haber), if self.dil == 0 { "windows" } else { DILLER[self.dil as usize - 1].kod });
+        t += &format!("klasorler={}\r\nclaude_haberi={}\r\nchatgpt_haberi={}\r\ndil={}\r\n", ac(self.klasor), ac(self.haber), ac(self.haber_gpt), if self.dil == 0 { "windows" } else { DILLER[self.dil as usize - 1].kod });
         t += &format!("kaldigin_yer={}\r\n", ac(self.kalan));
         for b in &self.tepsi_sabit { t += &format!("tepsi_sabit={b}\r\n"); }
         if self.baslat.is_empty() { t += "baslat=\r\n"; }
@@ -128,7 +131,7 @@ impl Ayar {
     pub fn al(&self, k: K) -> i32 {
         match k {
             K::Boyut => self.boyut, K::Simge => self.simge, K::Genislik => self.genislik, K::Alt => self.alt, K::Kose => self.kose, K::Buyume => self.buyume, K::Tema => self.tema, K::Dil => self.dil, K::Isaret => self.isaret, K::Hal => self.hal, K::Bek => self.bek, K::Fitil => self.fitil, K::Maskot => self.maskot, K::Isik => self.isik as i32, K::Sahne => self.sahne,
-            K::Kalan => self.kalan as i32, K::Haber => self.haber as i32, K::Claude => self.claude as i32, K::Codex => self.codex as i32, K::Ses => self.ses as i32, K::Tarih => self.tarih as i32, K::Zil => self.zil as i32, K::Pil => self.pil as i32, K::Klavye => self.klavye as i32, K::Masaustu => self.masaustu_kosesi as i32, K::Tepsi => self.tepsi as i32,
+            K::Kalan => self.kalan as i32, K::Haber => self.haber as i32, K::HaberGpt => self.haber_gpt as i32, K::Claude => self.claude as i32, K::Codex => self.codex as i32, K::Ses => self.ses as i32, K::Tarih => self.tarih as i32, K::Zil => self.zil as i32, K::Pil => self.pil as i32, K::Klavye => self.klavye as i32, K::Masaustu => self.masaustu_kosesi as i32, K::Tepsi => self.tepsi as i32,
             K::Acilis => self.acilis as i32, K::WinCubugu => self.gizle as i32, K::Ekranlar => self.ekranlar as i32, K::Tus => self.tus as i32, K::Sekme => self.sekme as i32, K::Klasor => self.klasor as i32, K::Ilk => 0,
         }
     }
@@ -136,7 +139,7 @@ impl Ayar {
         match k {
             K::Boyut => self.boyut = v, K::Simge => self.simge = v, K::Genislik => self.genislik = v, K::Alt => self.alt = v, K::Kose => self.kose = v, K::Buyume => self.buyume = v, K::Tema => self.tema = v, K::Dil => self.dil = v.clamp(0, DILLER.len() as i32), K::Isaret => self.isaret = v, K::Hal => self.hal = v, K::Bek => self.bek = v,
             K::Fitil => self.fitil = v, K::Maskot => self.maskot = v.clamp(0, MASKOTLAR.len() as i32 - 1), K::Isik => self.isik = v == 1, K::Sahne => self.sahne = v,
-            K::Kalan => self.kalan = v == 1, K::Haber => self.haber = v == 1, K::Claude => self.claude = v == 1, K::Codex => self.codex = v == 1, K::Ses => self.ses = v == 1, K::Tarih => self.tarih = v == 1, K::Zil => self.zil = v == 1, K::Pil => self.pil = v == 1, K::Klavye => self.klavye = v == 1, K::Masaustu => self.masaustu_kosesi = v == 1, K::Tepsi => self.tepsi = v == 1,
+            K::Kalan => self.kalan = v == 1, K::Haber => self.haber = v == 1, K::HaberGpt => self.haber_gpt = v == 1, K::Claude => self.claude = v == 1, K::Codex => self.codex = v == 1, K::Ses => self.ses = v == 1, K::Tarih => self.tarih = v == 1, K::Zil => self.zil = v == 1, K::Pil => self.pil = v == 1, K::Klavye => self.klavye = v == 1, K::Masaustu => self.masaustu_kosesi = v == 1, K::Tepsi => self.tepsi = v == 1,
             K::Acilis => self.acilis = v == 1, K::WinCubugu => self.gizle = v == 1, K::Ekranlar => self.ekranlar = v == 1, K::Tus => self.tus = v == 1, K::Sekme => self.sekme = v == 1, K::Klasor => self.klasor = v == 1,
             K::Ilk => *self = Self { gizle: self.gizle, acilis: self.acilis, ekranlar: self.ekranlar, tus: self.tus, sekme: self.sekme, klasor: self.klasor, dil: self.dil, baslat: std::mem::take(&mut self.baslat), ..Self::ilk() },
         }
@@ -191,7 +194,9 @@ fn ayar_dosyasi() {
     h.koy(K::Zil, 0);
     assert!(!Ayar::coz(&h.yazi()).zil);
     h.koy(K::Haber, 0);
-    assert!(!Ayar::coz(&h.yazi()).haber);
+    assert!(!Ayar::coz(&h.yazi()).haber && Ayar::coz(&h.yazi()).haber_gpt);
+    h.koy(K::HaberGpt, 0);
+    assert!(!Ayar::coz(&h.yazi()).haber_gpt);
     // maskot adıyla yazılır, bilinmeyen ad Fitil olur
     let mut m = Ayar::coz("boyut=70");
     assert_eq!((m.maskot, Ayar::coz("maskot=yok").maskot), (0, 0));

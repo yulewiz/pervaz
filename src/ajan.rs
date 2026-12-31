@@ -11,13 +11,21 @@ use windows::core::HSTRING;
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Hal { Calisiyor, Bekliyor, Bos }
 #[derive(Clone, PartialEq, Debug)]
-pub struct Oturum { pub no: u32, pub ad: String, pub hal: Hal, /** izin mi bekliyor, cevap mı */ pub izin: bool, pub an: i64 }
+pub struct Oturum { pub no: u32, pub ad: String, pub hal: Hal, /** izin mi bekliyor, cevap mı */ pub izin: bool, pub an: i64, /** boşa nasıl düştü; Claude bunu yazmaz */ pub son: Option<Son> }
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Son { Bitti, /** yarıda kaldı */ Hata, /** kullanıcı durdurdu */ Durdu }
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum Ne { Bitti, Cevap, Izin, /** neden çağırdığı bilinmiyor */ Cagiriyor }
 #[derive(Clone, PartialEq, Debug)]
 pub struct Haber { pub no: u32, pub ne: Ne, pub ad: String }
 #[derive(Clone, PartialEq, Debug)]
 pub enum Olan { Haber(Haber), /** yeniden çalışmaya başladı ya da kapandı: haberi eskidi */ Gecti(u32) }
+
+/// Haberi veren. Codex'in işlerinin numarası bu sayıdan başlar, Claude oturumlarınınki hep küçüktür.
+#[derive(Clone, Copy, PartialEq, Debug)]
+pub enum Kim { Claude, Codex }
+pub const CODEX: u32 = 1 << 31;
+pub fn kim(no: u32) -> Kim { if no >= CODEX { Kim::Codex } else { Kim::Claude } }
 
 /// Bundan kısa süren işin bittiği söylenmez
 const EN_AZ: i64 = 3_000;
@@ -28,8 +36,9 @@ const IZIN_BEKLE: i64 = 1_500;
 fn deger<'a>(s: &'a str, ad: &str) -> Option<&'a str> { let a = format!("\"{ad}\":"); Some(s[s.find(&a)? + a.len()..].trim_start()) }
 fn sayi(s: &str, ad: &str) -> Option<i64> { let d = deger(s, ad)?; d[..d.find(|c: char| !c.is_ascii_digit()).unwrap_or(d.len())].parse().ok() }
 /// Tırnaklı değer; kaçışlı harfler çözülür
-fn yazi(s: &str, ad: &str) -> Option<String> {
-    let mut h = deger(s, ad)?.strip_prefix('"')?.chars();
+fn yazi(s: &str, ad: &str) -> Option<String> { coz_yazi(deger(s, ad)?) }
+pub fn coz_yazi(s: &str) -> Option<String> {
+    let mut h = s.strip_prefix('"')?.chars();
     let (mut y, mut ilk) = (String::new(), None);
     loop {
         match h.next()? {
@@ -53,7 +62,7 @@ fn coz(s: &str) -> Option<Oturum> {
     if !yazi(s, "entrypoint")?.starts_with("claude-desktop") { return None; }
     let hal = match yazi(s, "status")?.as_str() { "busy" => Hal::Calisiyor, "waiting" => Hal::Bekliyor, "idle" => Hal::Bos, _ => return None };
     let ad = yazi(s, "name").unwrap_or_default().split_whitespace().collect::<Vec<_>>().join(" ");
-    Some(Oturum { no: sayi(s, "pid")? as u32, ad, hal, izin: yazi(s, "waitingFor").is_some_and(|b| matches!(b.as_str(), "permission prompt" | "sandbox request")), an: sayi(s, "statusUpdatedAt")? })
+    Some(Oturum { no: sayi(s, "pid")? as u32, ad, hal, izin: yazi(s, "waitingFor").is_some_and(|b| matches!(b.as_str(), "permission prompt" | "sandbox request")), an: sayi(s, "statusUpdatedAt")?, son: None })
 }
 /// Çöken bir oturumun dosyası geride kalabilir
 fn yasiyor(no: u32) -> bool {
@@ -80,11 +89,29 @@ fn oku(k: &std::path::Path) -> (Vec<Oturum>, bool) {
 
 struct Durum { hal: Hal, /** işe başladığı an */ bas: Option<i64>, an: i64, soylendi: bool }
 #[derive(Default)]
-struct Takip { l: HashMap<u32, Durum> }
+pub struct Takip { l: HashMap<u32, Durum> }
 impl Takip {
+    /// Oturumun yeni hâlini işler, söylenecek yeni bir şey varsa bir sonraki `bak` söyler
+    pub fn gec(&mut self, o: &Oturum, olan: &mut Vec<Olan>) {
+        // ilk görüldüğünde boşta olan oturumun söyleyeceği bir şey yoktur
+        let d = self.l.entry(o.no).or_insert(Durum { hal: o.hal, bas: (o.hal == Hal::Calisiyor).then_some(o.an), an: o.an, soylendi: o.hal != Hal::Bekliyor });
+        // cevap verilip hemen yeni bir şey sorulduysa bu yeni bir haberdir
+        if d.hal == Hal::Bekliyor && o.hal == Hal::Bekliyor && d.an != o.an { (d.an, d.soylendi) = (o.an, false); }
+        if d.hal == o.hal { return; }
+        if o.hal == Hal::Calisiyor {
+            // cevap verilince ya da hemen ardından süren iş aynı iştir
+            if d.hal == Hal::Bos && (d.soylendi || o.an - d.an > BITTI_BEKLE) || d.bas.is_none() { d.bas = Some(o.an); }
+            if d.soylendi { olan.push(Olan::Gecti(o.no)); }
+        }
+        // beklerken boşa düştüyse kullanıcı kendisi durdurmuştur
+        let durdu = o.hal == Hal::Bos && o.son.map_or(d.hal == Hal::Bekliyor, |s| s == Son::Durdu);
+        if durdu && d.soylendi { olan.push(Olan::Gecti(o.no)); }
+        let kisa = o.hal == Hal::Bos && d.bas.is_none_or(|b| o.an - b < EN_AZ);
+        (d.hal, d.an, d.soylendi) = (o.hal, o.an, durdu || kisa);
+    }
     /// Yeni duruma göre söylenecekler. İkincisi: söylenmek için süresi dolmayı bekleyen var mı?
     /// `yasar`: dosyası o an okunamayan oturum gerçekten kapandı mı?
-    fn bak(&mut self, l: Vec<Oturum>, simdi: i64, yasar: &dyn Fn(u32) -> bool) -> (Vec<Olan>, bool) {
+    pub fn bak(&mut self, l: Vec<Oturum>, simdi: i64, yasar: &dyn Fn(u32) -> bool) -> (Vec<Olan>, bool) {
         let (mut olan, mut bekleyen) = (vec![], false);
         self.l.retain(|no, d| {
             let var = l.iter().any(|o| o.no == *no) || yasar(*no);
@@ -93,24 +120,10 @@ impl Takip {
             var
         });
         for o in l {
-            // ilk görüldüğünde boşta olan oturumun söyleyeceği bir şey yoktur
-            let d = self.l.entry(o.no).or_insert(Durum { hal: o.hal, bas: (o.hal == Hal::Calisiyor).then_some(o.an), an: o.an, soylendi: o.hal != Hal::Bekliyor });
-            // cevap verilip hemen yeni bir şey sorulduysa bu yeni bir haberdir
-            if d.hal == Hal::Bekliyor && o.hal == Hal::Bekliyor && d.an != o.an { (d.an, d.soylendi) = (o.an, false); }
-            if d.hal != o.hal {
-                if o.hal == Hal::Calisiyor {
-                    // cevap verilince ya da hemen ardından süren iş aynı iştir
-                    if d.hal == Hal::Bos && (d.soylendi || o.an - d.an > BITTI_BEKLE) || d.bas.is_none() { d.bas = Some(o.an); }
-                    if d.soylendi { olan.push(Olan::Gecti(o.no)); }
-                }
-                // beklerken boşa düştüyse kullanıcı kendisi durdurmuştur
-                let durdu = d.hal == Hal::Bekliyor && o.hal == Hal::Bos;
-                if durdu && d.soylendi { olan.push(Olan::Gecti(o.no)); }
-                let kisa = o.hal == Hal::Bos && d.bas.is_none_or(|b| o.an - b < EN_AZ);
-                (d.hal, d.an, d.soylendi) = (o.hal, o.an, durdu || kisa);
-            }
+            self.gec(&o, &mut olan);
+            let Some(d) = self.l.get_mut(&o.no) else { continue };
             if d.soylendi || d.hal == Hal::Calisiyor { continue; }
-            let (ne, sure) = if d.hal == Hal::Bekliyor { (if o.izin { Ne::Izin } else { Ne::Cevap }, IZIN_BEKLE) } else { (Ne::Bitti, BITTI_BEKLE) };
+            let (ne, sure) = if d.hal == Hal::Bekliyor { (if o.izin { Ne::Izin } else { Ne::Cevap }, IZIN_BEKLE) } else { (if o.son == Some(Son::Hata) { Ne::Cagiriyor } else { Ne::Bitti }, BITTI_BEKLE) };
             if simdi - d.an < sure { bekleyen = true; continue; }
             d.soylendi = true;
             olan.push(Olan::Haber(Haber { no: o.no, ne, ad: o.ad }));
@@ -126,11 +139,10 @@ pub fn dur() { KACINCI.fetch_add(1, SeqCst); }
 pub fn izle(mut ver: impl FnMut(Vec<Olan>) + Send + 'static) {
     let Some(k) = std::env::var_os("USERPROFILE").map(|k| std::path::PathBuf::from(k).join(".claude\\sessions")) else { return };
     let ben = KACINCI.fetch_add(1, SeqCst) + 1;
-    if !k.is_dir() { return; }
     std::thread::spawn(move || {
         let (mut t, mut yarimlar) = (Takip::default(), 0);
         while KACINCI.load(SeqCst) == ben {
-            // Claude Code hiç kurulmamışsa klasör de yoktur
+            // Claude Code hiç kurulmamışsa klasör de yoktur; sonradan kurulabilir
             let Ok(h) = (unsafe { FindFirstChangeNotificationW(&HSTRING::from(k.as_os_str()), false, FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_SIZE) }) else { std::thread::sleep(Duration::from_secs(60)); continue };
             let mut ara = 0;
             loop {
@@ -157,17 +169,17 @@ pub fn izle(mut ver: impl FnMut(Vec<Olan>) + Send + 'static) {
 #[test]
 fn durum_dosyasi() {
     let s = r#"{"pid":42,"sessionId":"x","cwd":"C:\\a","name":"Pano \"status\":\"idle\" \u00e7ubu\u011fu \ud83d\ude00\nson","status":"waiting","waitingFor":"permission prompt","statusUpdatedAt":1798329255735,"entrypoint":"claude-desktop"}"#;
-    assert_eq!(coz(s), Some(Oturum { no: 42, ad: "Pano \"status\":\"idle\" çubuğu 😀 son".into(), hal: Hal::Bekliyor, izin: true, an: 1_798_329_255_735 }));
+    assert_eq!(coz(s), Some(Oturum { no: 42, ad: "Pano \"status\":\"idle\" çubuğu 😀 son".into(), hal: Hal::Bekliyor, izin: true, an: 1_798_329_255_735, son: None }));
     assert_eq!((coz("{}"), coz(r#"{"pid":1,"entrypoint":"claude-desktop","status":"baska","statusUpdatedAt":5}"#), coz(r#"{"pid":1,"entrypoint":"claude-desktop","status":"idle"#)), (None, None, None));
     // adı daha konmamış olabilir; terminaldeki oturum alınmaz
-    assert_eq!(coz(r#"{"pid": 7, "status": "waiting", "waitingFor": "input needed", "statusUpdatedAt": 9, "entrypoint": "claude-desktop"}"#), Some(Oturum { no: 7, ad: String::new(), hal: Hal::Bekliyor, izin: false, an: 9 }));
+    assert_eq!(coz(r#"{"pid": 7, "status": "waiting", "waitingFor": "input needed", "statusUpdatedAt": 9, "entrypoint": "claude-desktop"}"#), Some(Oturum { no: 7, ad: String::new(), hal: Hal::Bekliyor, izin: false, an: 9, son: None }));
     assert_eq!(coz(r#"{"pid": 7, "status": "idle", "statusUpdatedAt": 9, "entrypoint": "cli"}"#), None);
     assert!(yasiyor(std::process::id()) && !yasiyor(3));
 }
 #[test]
 fn ne_zaman_haber_verir() {
     use Hal::*;
-    let o = |hal, an| vec![Oturum { no: 1, ad: "iş".into(), hal, izin: false, an }];
+    let o = |hal, an| vec![Oturum { no: 1, ad: "iş".into(), hal, izin: false, an, son: None }];
     let h = |ne| vec![Olan::Haber(Haber { no: 1, ne, ad: "iş".into() })];
     let gecti = vec![Olan::Gecti(1)];
     let mut t = Takip::default();

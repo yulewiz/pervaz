@@ -12,6 +12,8 @@ final class Ayar: ObservableObject {
     @Published var oyuncu: Bool { didSet { u.set(oyuncu, forKey: "oyuncu") } }
     @Published var gorunur: Bool { didSet { u.set(gorunur, forKey: "gorunur") } }
     @Published var haber: Bool { didSet { u.set(haber, forKey: "haber") } }
+    /// ChatGPT'deki Codex'in haberleri
+    @Published var haberGpt: Bool { didSet { u.set(haberGpt, forKey: "haberGpt") } }
     /// Limitler ayrı ayrı kapanır. Kapalıyken okunmaz, sorulmaz, saklanan son bilgi de silinir.
     @Published var claudeAcik: Bool { didSet { u.set(claudeAcik, forKey: "claudeAcik"); nesil.gec(); if claudeAcik { yenile(0) } else { claude = nil; claudeHali = .bilinmiyor; u.removeObject(forKey: "claude") } } }
     @Published var codexAcik: Bool { didSet { u.set(codexAcik, forKey: "codexAcik"); if codexAcik { yenile(540) } else { codex = nil; if !okunuyor { codexUnut() } } } }
@@ -26,9 +28,9 @@ final class Ayar: ObservableObject {
     /// macOS'un kendi izin penceresini açar; izni kullanıcı verir
     func izinIste() { _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary) }
     init() {
-        u.register(defaults: ["maskot": "fitil", "renk": "kor", "boy": 1.5, "oyuncu": false, "gorunur": true, "haber": true, "claudeAcik": true, "codexAcik": true, "konum": -1.0])
+        u.register(defaults: ["maskot": "fitil", "renk": "kor", "boy": 1.5, "oyuncu": false, "gorunur": true, "haber": true, "haberGpt": true, "claudeAcik": true, "codexAcik": true, "konum": -1.0])
         let m = u.string(forKey: "maskot")!; maskot = OLANLAR.contains { $0.kod == m } ? m : OLANLAR.first?.kod ?? "fitil"
-        (claudeAcik, codexAcik) = (u.bool(forKey: "claudeAcik"), u.bool(forKey: "codexAcik"))
+        (claudeAcik, codexAcik, haberGpt) = (u.bool(forKey: "claudeAcik"), u.bool(forKey: "codexAcik"), u.bool(forKey: "haberGpt"))
         (haber, renk, boy, oyuncu, gorunur, konum) = (u.bool(forKey: "haber"), u.string(forKey: "renk")!, u.double(forKey: "boy"), u.bool(forKey: "oyuncu"), u.bool(forKey: "gorunur"), u.double(forKey: "konum"))
         // Claude'a sormak birkaç saniye sürer; açılırken son bilinen gösterilir
         if claudeAcik, let d = u.data(forKey: "claude"), let l = try? JSONDecoder().decode(Limit.self, from: d) { claude = Self.taze(l) }
@@ -165,6 +167,7 @@ struct Panel: View {
                 }
                 anahtar(dil("Ekranda görünsün"), $a.gorunur)
                 anahtar(dil("Claude haber versin"), $a.haber).disabled(!a.gorunur)
+                anahtar(dil("ChatGPT haber versin"), $a.haberGpt).disabled(!a.gorunur)
                 anahtar(dil("Claude limiti"), $a.claudeAcik)
                 anahtar(dil("Codex limiti"), $a.codexAcik)
                 anahtar(dil("Mac açılınca gelsin"), Binding(get: { acilis }, set: { v in
